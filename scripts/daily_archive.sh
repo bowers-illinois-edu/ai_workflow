@@ -102,6 +102,21 @@ else
   rm -f "$NOTE"
 fi
 
+# Jake, 2026-12-07: tell him when a new Claude model has written the 435
+# replies the monthly report needs to compare it with the model it replaced.
+# Not by a desktop notification, which he does not want: the notice goes in
+# new_model_notice.txt beside the corpus, the today skill shows it, and
+# running the report deletes it. models_announced.txt keeps each model from
+# being announced twice. A failure here must not change the job's status.
+NOTICE="$(dirname "$CORPUS")/new_model_notice.txt"
+notice="$(/usr/bin/env python3 "$REPO/scripts/new_model_notice.py" --corpus "$CORPUS" \
+  --announced "$(dirname "$CORPUS")/models_announced.txt" 2>>"$LOG")" \
+  || echo "new_model_notice.py failed" >>"$LOG"
+if [ -n "$notice" ]; then
+  printf '%s\n' "$notice" >>"$NOTICE"
+  echo "new model notice: $notice" >>"$LOG"
+fi
+
 # Jake's private repository may hold a job that needs the fresh corpus. A
 # failure there must not change the status of the archive.
 EXTRA="${CLAUDE_ARCHIVE_EXTRA:-$HOME/repos/ai_workflow_private/writing_page/nightly.sh}"

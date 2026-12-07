@@ -88,6 +88,7 @@ test-review:
 # in the private repository, because this one is public.
 test-monthly-check:
 	$(PYTHON) scripts/tests/test_monthly_check.py
+	$(PYTHON) scripts/tests/test_new_model_notice.py
 
 # lumen_refresh.py updates the Lumen model list before opencode starts. It
 # must keep every reply limit at or below 32768 and leave the file alone

@@ -113,12 +113,13 @@ class TodayTest(unittest.TestCase):
             os.utime(hand, (stamp, stamp))
         return path
 
-    def run_raw(self, root=None, env=None, corpus_check=None):
-        # Every run names its corpus-check file, so no test reads the real one
-        # in Jake's home folder. By default the file does not exist.
+    def run_raw(self, root=None, env=None, corpus_check=None, model_notice=None):
+        # Every run names its corpus-check and new-model files, so no test
+        # reads the real ones in Jake's home folder. By default neither exists.
         check = corpus_check or os.path.join(self.root, "no_corpus_check.txt")
+        notice = model_notice or os.path.join(self.root, "no_new_model_notice.txt")
         return subprocess.run([sys.executable, SCRIPT, "--root", root or self.root, "--today", TODAY.isoformat(),
-                               "--corpus-check", check],
+                               "--corpus-check", check, "--new-model-notice", notice],
                               capture_output=True, text=True, env=env or git_env())
 
     def run_today(self, env=None):
@@ -475,6 +476,31 @@ class TodayTest(unittest.TestCase):
         self.make_repo("p", header(next="x", sessions_to_milestone=1))
         out = self.run_raw(corpus_check=self.write_check(""))
         self.assertEqual(out.stderr, "")
+
+    # --- the notice that a new Claude model can be judged
+    #
+    # On 2026-12-07 Jake asked to hear here, and not by a desktop
+    # notification, when a new Claude model has written the 435 replies the
+    # monthly report needs. The nightly job writes new_model_notice.txt beside
+    # the corpus, and running the report deletes it. The notice goes to stderr
+    # with the corpus warning, so the table an agent reads is unchanged.
+
+    def test_new_model_notice_is_shown_word_for_word_and_the_table_is_unchanged(self):
+        self.make_repo("p", header(next="x", sessions_to_milestone=1))
+        path = os.path.join(self.root, "new_model_notice.txt")
+        text = ("claude-opus-6 has now written 435 of your replies. To run the report:\n"
+                "    cd ~/repos/ai_workflow && python3 scripts/monthly_check.py --corpus c.jsonl\n")
+        with open(path, "w") as fh:
+            fh.write(text)
+        out = self.run_raw(model_notice=path)
+        self.assertEqual(out.returncode, 0, out.stderr)
+        self.assertIn("claude-opus-6 has now written 435 of your replies.", out.stderr)
+        self.assertIn("python3 scripts/monthly_check.py --corpus c.jsonl", out.stderr)
+        self.assertEqual(out.stdout.splitlines()[1].split("\t")[0], "p")
+
+    def test_no_notice_file_gives_no_notice(self):
+        self.make_repo("p", header(next="x", sessions_to_milestone=1))
+        self.assertEqual(self.run_raw().stderr, "")
 
     def test_missing_check_file_gives_no_warning(self):
         """A machine without the archive job, such as a collaborator's, has

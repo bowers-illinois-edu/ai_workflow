@@ -49,8 +49,14 @@ Decisions behind the rules below (2026-10-25):
   about such a month here as well as by a Mac notification. The warning goes
   to stderr so the table an agent reads is unchanged, and a machine with no
   such file, such as a collaborator's, gets no warning.
+- The nightly archive job also writes new_model_notice.txt beside the corpus
+  when a new Claude model has written the 435 replies the monthly report
+  needs to compare it with the model it replaced. Jake chose on 2026-12-07 to
+  hear about it here and not by a desktop notification. It goes to stderr
+  word for word, and running the report deletes the file.
 
 Usage: python3 today.py [--root DIR] [--today YYYY-MM-DD] [--corpus-check FILE]
+                        [--new-model-notice FILE]
 """
 
 import argparse
@@ -233,6 +239,24 @@ def warn_about_corpus(path):
             print(f"warning: the transcript corpus check reports: {' '.join(parts)}", file=sys.stderr)
 
 
+def default_new_model_notice():
+    """Beside the corpus, where daily_archive.sh writes it."""
+    return os.path.join(os.path.dirname(default_corpus_check()), "new_model_notice.txt")
+
+
+def show_new_model_notice(path):
+    """Print the notice that a new Claude model can be judged, word for word."""
+    try:
+        with open(path) as fh:
+            text = fh.read().strip()
+    except OSError:
+        return
+    if text:
+        print("notice: a new Claude model has written enough replies for the monthly report:",
+              file=sys.stderr)
+        print(text, file=sys.stderr)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description="List active projects, closest to completion first.")
     parser.add_argument("--root", default="~/repos", help="directory that holds the projects")
@@ -240,8 +264,12 @@ def main(argv=None):
     parser.add_argument("--corpus-check", default=None,
                         help="file written by scripts/daily_archive.sh (default: corpus_check.txt "
                              "beside the transcript corpus)")
+    parser.add_argument("--new-model-notice", default=None,
+                        help="file written by scripts/daily_archive.sh (default: new_model_notice.txt "
+                             "beside the transcript corpus)")
     args = parser.parse_args(argv)
     warn_about_corpus(args.corpus_check or default_corpus_check())
+    show_new_model_notice(args.new_model_notice or default_new_model_notice())
 
     root = os.path.expanduser(args.root)
     if not os.path.isdir(root):

@@ -257,6 +257,19 @@ class TestReport(unittest.TestCase):
         self.assertIn("non-ASCII", out.getvalue())
         self.assertIn("6 of 100", out.getvalue())
 
+    def test_running_the_report_clears_the_new_model_notice(self):
+        """The nightly job leaves new_model_notice.txt beside the corpus when
+        a new model has written 435 replies, and the today skill shows it to
+        Jake until he runs the report. Running the report is what the notice
+        asks for, so a finished report deletes it."""
+        corpus = self.write([row("2026-10", "claude-opus-5-5")])
+        notice = os.path.join(os.path.dirname(corpus), "new_model_notice.txt")
+        with open(notice, "w") as fh:
+            fh.write("claude-opus-5-5 has now written 435 of your replies.\n")
+        with contextlib.redirect_stdout(io.StringIO()):
+            mc.main(["--corpus", corpus, "--month", "2026-10"])
+        self.assertFalse(os.path.exists(notice))
+
     def test_empty_corpus_is_an_error(self):
         """An empty corpus would print a report with nothing to flag, which
         reads as a clean month."""

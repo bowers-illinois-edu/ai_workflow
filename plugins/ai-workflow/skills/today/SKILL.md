@@ -36,6 +36,14 @@ tools.
    the archive or Claude Code's own transcript folder. Quote each such line to Jake, word for
    word, before the options. He asked on 2026-11-19 to hear about it here.
 
+   A block on stderr starting `notice: a new Claude model` means a new Claude
+   model has written 435 of Jake's replies. With that many,
+   `scripts/monthly_check.py` in ai_workflow can compare how often he says he
+   could not follow the new model's replies with how often he said so of the
+   model it replaced. Quote the block to Jake, word for word, before the options. The
+   block ends with the command that runs the report. He asked on 2026-12-07
+   to hear about it here.
+
 2. If Jake has not said what kind of work he is in the mood for, ask once,
    naming the kinds that appear in the `kind` column. Then go on.
 

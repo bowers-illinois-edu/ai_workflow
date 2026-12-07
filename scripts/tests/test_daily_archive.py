@@ -48,8 +48,32 @@ def session(home, project, name, typed, ts):
             fh.write(json.dumps(r) + "\n")
 
 
+def model_session(home, name, model, n, month):
+    """One live session in which `model` writes n replies, each followed by
+    a turn Jake typed. Every message is made up."""
+    proj = os.path.join(home, ".claude", "projects", "proj")
+    os.makedirs(proj, exist_ok=True)
+    with open(os.path.join(proj, name + ".jsonl"), "w") as fh:
+        for i in range(n):
+            ts = "%s-%02dT%02d:%02d:00Z" % (month, 1 + i % 28, i % 24, i % 60)
+            fh.write(json.dumps(
+                {"type": "assistant", "timestamp": ts,
+                 "message": {"role": "assistant", "model": model,
+                             "content": [{"type": "text",
+                                          "text": "reply %d" % i}]}}) + "\n")
+            fh.write(json.dumps(
+                {"type": "user", "timestamp": ts, "origin": {"kind": "human"},
+                 "message": {"role": "user", "content": "ok %d" % i}}) + "\n")
+
+
 def run_job(home, extra_env=None, check=True):
-    env = {"HOME": home, "PATH": os.environ["PATH"]}
+    # A test must never put a notification on Jake's real screen. Until
+    # 2026-12-07 a test that made archiving fail ran the real
+    # terminal-notifier, and a click on what it showed opened a note in a
+    # temporary folder the test had already deleted. So every run gets a
+    # notifier that does nothing unless the test passes its own.
+    env = {"HOME": home, "PATH": os.environ["PATH"],
+           "CLAUDE_ARCHIVE_NOTIFY": "/usr/bin/true"}
     env.update(extra_env or {})
     return subprocess.run(["bash", SCRIPT], env=env, check=check, timeout=60)
 
@@ -235,6 +259,75 @@ class TestPrunedSessionsStayInTheCorpus(unittest.TestCase):
         self.assertEqual(
             corpus_turns(os.path.join(elsewhere, "corpus.jsonl")),
             ["I'm confused", "too long"])
+
+
+class TestNewModelNotice(unittest.TestCase):
+    """Jake decided on 2026-12-07 that the nightly job should tell him when a
+    new Claude model has written 435 replies with prose, the number the
+    monthly report needs before it can compare the new model's stop share
+    with the old model's. He does not want a desktop notification for this.
+    So the job runs new_model_notice.py after rebuilding the corpus and adds
+    what it prints to new_model_notice.txt beside the corpus, and the today
+    skill shows that file the next time he asks what to work on. Every
+    transcript here is made up."""
+
+    def setUp(self):
+        self.home = tempfile.mkdtemp()
+        self.notice = os.path.join(self.home, "Claude_Transcript_Archive",
+                                   "new_model_notice.txt")
+        self.seen = os.path.join(self.home, "notified.txt")
+        cmd = os.path.join(self.home, "notify.sh")
+        with open(cmd, "w") as fh:
+            fh.write('#!/bin/bash\nprintf "%%s\\n" "$@" >> "%s"\n' % self.seen)
+        os.chmod(cmd, 0o755)
+        self.env = {"CLAUDE_ARCHIVE_NOTIFY": cmd}
+
+    def tearDown(self):
+        shutil.rmtree(self.home)
+
+    def notice_text(self):
+        if not os.path.exists(self.notice):
+            return ""
+        with open(self.notice) as fh:
+            return fh.read()
+
+    def test_first_night_is_silent_and_a_later_new_model_is_written_down(self):
+        """The first run records the models already in use and writes no
+        notice. When a new model later reaches 435 replies, the notice file
+        names it and gives the command that runs the report."""
+        model_session(self.home, "old", "claude-opus-5", 435, "2026-08")
+        run_job(self.home, self.env)
+        self.assertEqual(self.notice_text(), "")
+        model_session(self.home, "new", "claude-opus-6", 435, "2026-10")
+        run_job(self.home, self.env)
+        text = self.notice_text()
+        self.assertIn("claude-opus-6", text)
+        self.assertIn("scripts/monthly_check.py", text)
+
+    def test_new_model_sends_no_desktop_notification(self):
+        """Jake, 2026-12-07: "I don't like desktop notifications." """
+        model_session(self.home, "old", "claude-opus-5", 435, "2026-08")
+        run_job(self.home, self.env)
+        model_session(self.home, "new", "claude-opus-6", 435, "2026-10")
+        run_job(self.home, self.env)
+        self.assertFalse(os.path.exists(self.seen))
+
+    def test_a_model_is_written_down_on_one_night_only(self):
+        """The notice stays in the file until Jake runs the report, so later
+        nights must not add the same model again."""
+        model_session(self.home, "old", "claude-opus-5", 435, "2026-08")
+        run_job(self.home, self.env)
+        model_session(self.home, "new", "claude-opus-6", 435, "2026-10")
+        run_job(self.home, self.env)
+        run_job(self.home, self.env)
+        self.assertEqual(self.notice_text().count("claude-opus-6 has now"), 1)
+
+    def test_model_short_of_435_replies_writes_nothing(self):
+        model_session(self.home, "old", "claude-opus-5", 435, "2026-08")
+        run_job(self.home, self.env)
+        model_session(self.home, "new", "claude-opus-6", 434, "2026-10")
+        run_job(self.home, self.env)
+        self.assertEqual(self.notice_text(), "")
 
 
 if __name__ == "__main__":

@@ -25,6 +25,7 @@ Usage: monthly_check.py --corpus PATH [--month YYYY-MM]
 """
 import argparse
 import json
+import os
 import random
 import re
 import sys
@@ -239,6 +240,12 @@ def main(argv=None):
     print("  Stops to check by hand:")
     for r in stop_sample(rows, month):
         print(f"    {r['ts'][:10]}  {(r.get('human') or '')[:160]!r}")
+    # The nightly job leaves this file when a new model has enough replies to
+    # judge, and the today skill shows it until the report has been run.
+    notice = os.path.join(os.path.dirname(os.path.abspath(a.corpus)),
+                          "new_model_notice.txt")
+    if os.path.exists(notice):
+        os.remove(notice)
     return 0
 
 
