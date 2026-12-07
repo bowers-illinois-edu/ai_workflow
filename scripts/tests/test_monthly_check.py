@@ -2,6 +2,10 @@
 """Tests for monthly_check.py, the monthly report on whether Jake's rule
 files still work as the models change.
 
+Every message in this file is made up. Jake did not type any of them. This
+repository is public, so the tests on his real messages are kept in the
+private repository, in stop_predictor/tests/test_is_stop_jakes_messages.py.
+
 The standard the report applies is in memo_prompt_drift_check_2026-11-19.md.
 It rests on three things the report counts in corpus.jsonl, where each row
 pairs one assistant reply with the next thing Jake typed:
@@ -17,10 +21,9 @@ pairs one assistant reply with the next thing Jake typed:
 Whether a message is a stop is the judgment everything else rests on, so
 many of these tests are about it. Jake asked on 2026-11-19 that they include
 his questions about what a bit of text means, which he often asks
-rhetorically ("How does a table 'carry' a result?"). Those are stops even
-though they contain no phrase like "I don't understand". The messages here
-are invented. The tests on his real messages are in the private repository,
-because this one is public.
+rhetorically. A made-up example is "How does a table 'carry' a result?".
+Those are stops even though they contain no phrase like "I don't
+understand".
 
 Run: python3 test_monthly_check.py   (or via the repo-root Makefile: make test)
 """
@@ -38,11 +41,12 @@ import monthly_check as mc  # noqa: E402
 
 
 class TestWhatCountsAsAStop(unittest.TestCase):
-    """Each message below is invented, one or two for each way Jake stops.
-    The real messages the rule was built from cannot go in this public
-    repository. They are tested in the private repository, in
-    stop_predictor/tests/test_is_stop_jakes_messages.py."""
+    """Each message below is made up, one or two for each way Jake stops.
+    Jake did not type any of them. The real messages the rule was built from
+    cannot go in this public repository, so they are tested in the private
+    repository, in stop_predictor/tests/test_is_stop_jakes_messages.py."""
 
+    # Made-up messages that is_stop should count as stops.
     STOPS = [
         # He says outright that he could not read it.
         "I don't understand the second paragraph.",
@@ -71,6 +75,7 @@ class TestWhatCountsAsAStop(unittest.TestCase):
         "Make \"They\" refer to something clear.",
     ]
 
+    # Made-up messages that is_stop should not count as stops.
     NOT_STOPS = [
         # Asking what to do next is not a failure to read.
         "Ok. The table is done. What is next?",

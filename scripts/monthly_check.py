@@ -17,6 +17,10 @@ makes mistakes no test has seen.
 The stop rule, is_stop, is shared with the stop predictor in
 ai_workflow_private/stop_predictor, so the two count the same thing.
 
+The example messages in this file and in its tests are made up. Jake did
+not type them. This repository is public, so the tests on his real messages
+are in ai_workflow_private/stop_predictor/tests/.
+
 Usage: monthly_check.py --corpus PATH [--month YYYY-MM]
 """
 import argparse
@@ -66,9 +70,10 @@ _STOP_FAMILIES = [
     r"|\bwhat (?:decision|decisions) you need",
 ]
 
-# A question about a phrase he quotes from the reply ("What is a 'folded
-# block'?"). A single quote counts only when no letter touches it on the
-# outside, so the apostrophes in "What's" and "don't" are not quotes.
+# A question about a phrase he quotes from the reply, such as the made-up
+# "What is a 'folded block'?". A single quote counts only when no letter
+# touches it on the outside, so the apostrophes in "What's" and "don't" are
+# not quotes.
 _QUOTED_QUESTION = (
     r"\b(?:what|how|why|which|who)\b[^?]{0,120}?"
     r"(?:[\"\u201c][^\"\u201d]{2,80}[\"\u201d]"
