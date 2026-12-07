@@ -22,6 +22,7 @@ test-style-gate:
 	$(PYTHON) skills/style-audit/tests/test_style_gate.py
 	$(PYTHON) skills/style-audit/tests/test_style_gate_private.py
 	$(PYTHON) skills/style-audit/tests/test_style_gate_outside_claude_code.py
+	$(PYTHON) skills/style-audit/tests/test_style_gate_said_during_a_turn.py
 
 # The Stop hook that keeps a turn from ending until the style audit has run
 # on every document saved in it.
@@ -30,6 +31,7 @@ test-audit-guard:
 
 test-first-reader:
 	$(PYTHON) skills/first-reader/tests/test_mine_transcripts.py
+	$(PYTHON) skills/first-reader/tests/test_mine_said_during_a_turn.py
 
 # Every skill has to be listed in CLAUDE.md and in the README install loop,
 # or it loads only when someone names it by hand.

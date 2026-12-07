@@ -190,9 +190,18 @@ CHECKED_OVERLAP = 0.6
 
 # How much of the session the reader is shown: the last few things Jake
 # typed and the assistant's replies to them, capped in characters so that a
-# long session does not make every check slow.
+# long session does not make every check slow. A message counts whether Jake
+# typed it at a prompt or while the assistant was working. An answer he gave
+# in a dialog is shown where he gave it and does not count, because a picked
+# option is a word or two and four of them would push his request out.
 CONTEXT_TURNS = 4
 CONTEXT_CHARS = 24000
+
+# The label the reader sees on an answer Jake gave in a dialog. It is not
+# "JAKE" because he usually picks words the assistant wrote, and because
+# visible_turns counts the entries labelled "JAKE" as his messages.
+DIALOG_ROLE = "JAKE, ANSWERING IN A DIALOG"
+DIALOG_TOOL = "AskUserQuestion"
 
 # Which model reads. Measured 2026-09-20 on the 31 replies Jake stopped on
 # that week; see memo_reply_check_2026-09-20.md.
@@ -720,14 +729,85 @@ def run_stop(stdin_text, log_path):
     return 0
 
 
+def typed_while_working(rec):
+    """The words of a message Jake typed while the assistant was working, or
+    "" when the attachment record is not one.
+
+    Claude Code writes such a message as an attachment of type
+    "queued_command", and writes text nobody typed the same way. The mode
+    tells a prompt from a notice that a background task ended. The origin
+    tells Jake from another agent, whose messages are also marked isMeta.
+    Three records of October 2026 are prompts with no origin, and Jake typed
+    all three, so a missing origin does not rule a record out. The same rule
+    is in first-reader/scripts/mine_transcripts.py, which the gate cannot
+    import.
+    """
+    att = rec.get("attachment") or {}
+    if att.get("type") != "queued_command" or att.get("commandMode") != "prompt":
+        return ""
+    if att.get("isMeta") or rec.get("isMeta"):
+        return ""
+    origin = (att.get("origin") or {}).get("kind")
+    if origin is not None and origin != "human":
+        return ""
+    prompt = att.get("prompt")
+    if isinstance(prompt, list):
+        # A message sent with a pasted image: the words are the text blocks.
+        prompt = "\n".join(b.get("text", "") for b in prompt
+                           if isinstance(b, dict) and b.get("type") == "text")
+    text = prompt.strip() if isinstance(prompt, str) else ""
+    return "" if text.startswith(MACHINERY_PREFIXES) else text
+
+
+def dialog_answer(rec, opened):
+    """What Jake answered in a dialog, each answer under its question, or ""
+    when the user record is not the answer to a dialog.
+
+    The answer comes back as a tool result, the shape every tool's output
+    has, so `opened`, the ids of the dialogs the assistant has opened, is
+    what picks it out. A dialog Jake closed without answering is marked
+    is_error and gives nothing: the words in it are Claude Code's.
+    """
+    content = (rec.get("message") or {}).get("content")
+    result = rec.get("toolUseResult")
+    if not isinstance(content, list) or not isinstance(result, dict):
+        return ""
+    if not any(isinstance(b, dict) and b.get("type") == "tool_result"
+               and b.get("tool_use_id") in opened and not b.get("is_error")
+               for b in content):
+        return ""
+    answers = result.get("answers")
+    if not isinstance(answers, dict):
+        return ""
+    notes = result.get("annotations")
+    parts = []
+    for q in result.get("questions") or []:
+        asked = q.get("question") if isinstance(q, dict) else None
+        answer = answers.get(asked)
+        if not isinstance(answer, str) or not answer.strip():
+            continue
+        part = "The assistant asked: %s\nJake answered: %s" % (asked, answer)
+        # Older dialogs have no annotations, and most answers have no note.
+        note = notes.get(asked) if isinstance(notes, dict) else None
+        note = note.get("notes") if isinstance(note, dict) else None
+        if note:
+            part += "\nJake added: %s" % note
+        parts.append(part)
+    return "\n\n".join(parts)
+
+
 def visible_turns(transcript_path, turns=CONTEXT_TURNS, chars=CONTEXT_CHARS):
-    """What Jake has seen of the session: the turns he typed and the prose
-    the assistant wrote back, in order. Tool calls, tool results, thinking
-    and injected text are left out, because they never reached his screen.
-    Returns the last `turns` of them, trimmed to `chars` characters."""
+    """What Jake has seen and said in the session, in order: the messages he
+    typed, at a prompt or while the assistant was working, the answers he
+    gave in dialogs with their questions, and the prose the assistant wrote.
+    Tool calls, other tool results, thinking and injected text are left out,
+    because they never reached his screen. Returns the last `turns` messages
+    he typed and what followed the first of them, trimmed to `chars`
+    characters."""
     if not transcript_path or not os.path.isfile(transcript_path):
         return []
     out = []
+    opened = set()  # ids of the dialogs the assistant has opened
     with open(transcript_path, encoding="utf-8", errors="replace") as fh:
         for line in fh:
             try:
@@ -737,22 +817,34 @@ def visible_turns(transcript_path, turns=CONTEXT_TURNS, chars=CONTEXT_CHARS):
             kind = rec.get("type")
             msg = rec.get("message") or {}
             content = msg.get("content")
-            if kind == "user" and not rec.get("isMeta"):
+            if kind == "attachment":
+                text = typed_while_working(rec)
+                if text:
+                    out.append(("JAKE", text))
+            elif kind == "user" and not rec.get("isMeta"):
                 origin = (rec.get("origin") or {}).get("kind")
                 if origin is not None and origin != "human":
                     continue
                 text = content if isinstance(content, str) else ""
                 if text and not text.lstrip().startswith(MACHINERY_PREFIXES):
                     out.append(("JAKE", text))
+                answered = dialog_answer(rec, opened)
+                if answered:
+                    out.append((DIALOG_ROLE, answered))
             elif kind == "assistant" and isinstance(content, list):
+                opened.update(b.get("id") for b in content
+                              if isinstance(b, dict)
+                              and b.get("type") == "tool_use"
+                              and b.get("name") == DIALOG_TOOL)
                 text = "\n".join(b.get("text", "") for b in content
                                  if isinstance(b, dict)
                                  and b.get("type") == "text").strip()
                 if text:
                     out.append(("ASSISTANT", text))
-    # Keep the last `turns` things Jake typed and everything the assistant
-    # said after the first of them. Counting assistant turns would let a run
-    # of short status lines push Jake's own words out of the window.
+    # Keep the last `turns` things Jake typed and everything said after the
+    # first of them. Counting assistant turns would let a run of short
+    # status lines push Jake's own words out of the window, and so would
+    # counting the options he picked in dialogs.
     jake_at = [i for i, (role, _t) in enumerate(out) if role == "JAKE"]
     if len(jake_at) > turns:
         out = out[jake_at[-turns]:]
