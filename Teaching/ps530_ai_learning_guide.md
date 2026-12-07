@@ -44,7 +44,7 @@ statistics for you or play piano for you is watching some else do the work.
 
 ## An AI model can either help you practice or help you avoid growth
 
-A model with no instructions hands you finished answers. That is what it was
+A model with no instructions provides finished answers. That is what it was
 built for, and it is very good at it. It will write the R, produce a reading of
 the output, and format the whole thing nicely, and you will learn very little
 about statistics (or social science in general if you are using the AI to
@@ -262,7 +262,7 @@ it yourself. You get a complete worked example with different data and
 different numbers, and your own problem is still sitting there afterwards.
 
 Type `[SHOW ME]` when you have finished, or when the forty minutes are up and
-you have said what you already tried. This is the one that hands you the
+you have said what you already tried. This is the one that gives you the
 answer, so it is the one to reach for last.
 
 ## A short version for blank chats
