@@ -10,7 +10,7 @@ PYTHON ?= python3
 
 .PHONY: test test-verify-citations test-style-audit test-style-gate test-audit-guard test-first-reader test-skill-registry test-reading-experiment test-archive test-claude-app test-chatgpt-plugin test-install-links test-build-agents-md test-plugins test-plugin-rules-hook test-codex-hooks test-today test-review test-opencode test-monthly-check check-claude-app agents-md plugins app-skills archive install install-dry-run install-archive-agent uninstall-archive-agent
 
-test: test-verify-citations test-style-audit test-style-gate test-audit-guard test-first-reader test-skill-registry test-reading-experiment test-archive test-claude-app test-chatgpt-plugin test-install-links test-build-agents-md test-plugins test-plugin-rules-hook test-codex-hooks test-today test-review test-opencode
+test: test-verify-citations test-style-audit test-style-gate test-audit-guard test-first-reader test-skill-registry test-reading-experiment test-archive test-claude-app test-chatgpt-plugin test-install-links test-build-agents-md test-plugins test-plugin-rules-hook test-codex-hooks test-today test-review test-opencode test-monthly-check
 
 test-verify-citations:
 	$(PYTHON) skills/verify-citations/tests/test_verify_bib.py
@@ -84,8 +84,8 @@ test-review:
 	$(PYTHON) review/tests/test_review_note.py
 
 # monthly_check.py reports Jake's stop share and the two script-checked rules
-# by month and model. Its tests are written and the script is not, so this
-# target stays out of `make test` until the script exists.
+# by month and model. The tests of its stop rule on Jake's real messages are
+# in the private repository, because this one is public.
 test-monthly-check:
 	$(PYTHON) scripts/tests/test_monthly_check.py
 
