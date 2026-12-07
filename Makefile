@@ -51,6 +51,7 @@ test-reading-experiment:
 test-archive:
 	$(PYTHON) scripts/tests/test_archive_transcripts.py
 	$(PYTHON) scripts/tests/test_daily_archive.py
+	$(PYTHON) scripts/tests/test_slack_post.py
 
 test-claude-app:
 	$(PYTHON) scripts/tests/test_check_claude_app.py

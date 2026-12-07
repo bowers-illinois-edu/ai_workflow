@@ -25,8 +25,12 @@ import json
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from slack_stand_in import SlackStandIn, closed_port_url  # noqa: E402
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 SCRIPT = os.path.join(REPO, "scripts", "daily_archive.sh")
@@ -328,6 +332,135 @@ class TestNewModelNotice(unittest.TestCase):
         model_session(self.home, "new", "claude-opus-6", 434, "2026-10")
         run_job(self.home, self.env)
         self.assertEqual(self.notice_text(), "")
+
+
+class TestMessagesGoToSlack(unittest.TestCase):
+    """Jake, 2026-12-07: he dislikes desktop notifications, and he no longer
+    asks the today skill what to work on every morning. He chose to get the
+    nightly job's two messages in a Slack channel, which he opens when he
+    wants to: the message that a new Claude model can be judged, and the
+    warning that the corpus is missing turns for some month.
+
+    The job posts to Slack when the file ~/.config/claude_archive/slack_webhook
+    holds the address of a Slack incoming webhook. On a machine with no such
+    file nothing changes, and the tests above cover that. When the file
+    exists and Slack cannot be reached, the job falls back to the desktop
+    notification, because a message that reaches Jake in a way he dislikes
+    is better than a lost month of transcripts he never hears about.
+
+    No test posts to Slack. Each uses a stand-in server on this machine, and
+    every transcript is made up."""
+
+    def setUp(self):
+        self.home = tempfile.mkdtemp()
+        self.seen = os.path.join(self.home, "notified.txt")
+        cmd = os.path.join(self.home, "notify.sh")
+        with open(cmd, "w") as fh:
+            fh.write('#!/bin/bash\nprintf "%%s\\n" "$@" >> "%s"\n' % self.seen)
+        os.chmod(cmd, 0o755)
+        self.env = {"CLAUDE_ARCHIVE_NOTIFY": cmd}
+
+    def tearDown(self):
+        shutil.rmtree(self.home)
+
+    def set_webhook(self, url):
+        folder = os.path.join(self.home, ".config", "claude_archive")
+        os.makedirs(folder, exist_ok=True)
+        with open(os.path.join(folder, "slack_webhook"), "w") as fh:
+            fh.write(url + "\n")
+
+    def desktop(self):
+        """What the desktop notification would have shown, or "" if the job
+        sent none."""
+        if not os.path.exists(self.seen):
+            return ""
+        with open(self.seen) as fh:
+            return fh.read()
+
+    def new_model_arrives(self):
+        """Two nights: the first records Opus 5 as in use, and on the second
+        a made-up new model has 435 replies."""
+        model_session(self.home, "old", "claude-opus-5", 435, "2026-08")
+        run_job(self.home, self.env)
+        model_session(self.home, "new", "claude-opus-6", 435, "2026-10")
+        return run_job(self.home, self.env)
+
+    def lose_november(self):
+        """One night on which the archive step cannot write, so the corpus
+        is short for November."""
+        blocked = os.path.join(self.home, "not_a_folder")
+        open(blocked, "w").close()
+        env = dict(self.env, CLAUDE_TRANSCRIPT_ARCHIVE=blocked,
+                   FIRST_READER_CORPUS=os.path.join(self.home, "corpus.jsonl"))
+        session(self.home, "proj", "nov", "too long", "2026-11-18T10:00:00Z")
+        return run_job(self.home, env, check=False)
+
+    def test_new_model_message_is_posted_once_and_not_shown_on_the_desktop(self):
+        with SlackStandIn() as slack:
+            self.set_webhook(slack.url)
+            self.new_model_arrives()
+            run_job(self.home, self.env)  # a third night adds nothing
+        self.assertEqual(len(slack.shown()), 1)
+        self.assertIn("claude-opus-6", slack.shown()[0])
+        self.assertIn("scripts/monthly_check.py", slack.shown()[0])
+        self.assertEqual(self.desktop(), "")
+
+    def test_today_skill_still_gets_both_messages_when_slack_has_them(self):
+        """Slack is one more place to read the messages, not the only one.
+        On a morning Jake does ask what to work on, the today skill reads
+        new_model_notice.txt and corpus_check.txt beside the corpus, so the
+        job must still write both."""
+        with SlackStandIn() as slack:
+            self.set_webhook(slack.url)
+            self.new_model_arrives()
+            with open(os.path.join(self.home, "Claude_Transcript_Archive",
+                                   "new_model_notice.txt")) as fh:
+                self.assertIn("claude-opus-6", fh.read())
+            self.lose_november()
+        with open(os.path.join(self.home, "corpus_check.txt")) as fh:
+            self.assertIn("2026-11", fh.read())
+
+    def test_short_month_is_posted_with_what_to_do_and_not_shown_on_the_desktop(self):
+        """On the desktop, a click opened a note that said what to do. In
+        Slack there is nothing to click, so the message itself must name the
+        month and the one thing to do. The job still exits with an error."""
+        with SlackStandIn() as slack:
+            self.set_webhook(slack.url)
+            result = self.lose_november()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(len(slack.shown()), 1)
+        text = slack.shown()[0]
+        self.assertIn("2026-11", text)
+        self.assertIn("cd ~/repos/ai_workflow", text)
+        self.assertIn("corpus_check.txt", text)
+        self.assertIn("claude-archive.log", text)
+        self.assertEqual(self.desktop(), "")
+
+    def test_short_month_falls_back_to_the_desktop_when_slack_is_out_of_reach(self):
+        self.set_webhook(closed_port_url())
+        self.lose_november()
+        self.assertIn("2026-11", self.desktop())
+
+    def test_new_model_falls_back_to_the_desktop_when_slack_is_out_of_reach(self):
+        """A click on the fallback notification must open something, which
+        is what Jake found missing on 2026-12-07. It opens the file that
+        holds the notice."""
+        self.set_webhook(closed_port_url())
+        self.new_model_arrives()
+        self.assertIn("claude-opus-6", self.desktop())
+        opened = self.desktop().splitlines()[-1]
+        self.assertTrue(os.path.exists(opened), opened)
+        with open(opened) as fh:
+            self.assertIn("claude-opus-6", fh.read())
+
+    def test_secret_address_stays_out_of_the_log(self):
+        """The webhook address lets anyone post to Jake's channel, and the
+        log is backed up off the machine."""
+        self.set_webhook(closed_port_url())
+        self.lose_november()
+        with open(os.path.join(self.home, "Library", "Logs",
+                               "claude-archive.log")) as fh:
+            self.assertNotIn("made-up-secret", fh.read())
 
 
 if __name__ == "__main__":
