@@ -39,9 +39,9 @@ Second, comment the code explaining **why** the particular sections and lines of
 code are there more than **what** they are doing.
 
 Third, wrap every body in braces ({}), even a one-line body. That means the
-body of every function, including an anonymous function passed to apply(),
-sapply(), lapply(), Map(), and the like, and the body of every if, else, for,
-and while. I stated this rule for functions on 2026-12-12, after an assistant
+body of every function and the body of every if, else, for, and while. The rule
+covers an anonymous function passed to apply(), sapply(), lapply(), Map(), and
+the like. I stated this rule for functions on 2026-12-12, after an assistant
 wrote
 
     apply(combn(10, 2), 2, function(units) as.numeric(1:10 %in% units))
@@ -50,7 +50,7 @@ and I rewrote it as
 
     apply(combn(10, 2), 2, function(units) { as.numeric(1:10 %in% units) })
 
-The same day I extended it to if, else, for, and while:
+The same day I extended the rule to if, else, for, and while:
 
     if (n > 0) { x <- x / n } else { x <- NA }
     for (i in seq_len(n)) { total <- total + y[i] }

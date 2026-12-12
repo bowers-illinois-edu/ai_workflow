@@ -30,13 +30,13 @@ extra code to preallocate and fill the objects it writes into.
 
 Comment why a section or a line is there, more than what it does.
 
-Wrap every body in braces ({}), even a one-line body: the body of every
-function, including an anonymous function passed to apply(), sapply(),
-lapply(), Map(), and the like, and the body of every if, else, for, and while.
-I stated this rule on 2026-12-12, after an assistant wrote
+Wrap every body in braces ({}), even a one-line body. That means the body of
+every function and the body of every if, else, for, and while. The rule covers
+an anonymous function passed to apply(), sapply(), lapply(), Map(), and the
+like. I stated this rule on 2026-12-12, after an assistant wrote
 `function(units) as.numeric(1:10 %in% units)` and I rewrote it as
-`function(units) { as.numeric(1:10 %in% units) }`. The same day I extended it
-to if, else, for, and while: `if (n > 0) { x <- x / n } else { x <- NA }`.
+`function(units) { as.numeric(1:10 %in% units) }`. The same day I extended the
+rule to if, else, for, and while: `if (n > 0) { x <- x / n } else { x <- NA }`.
 
 Group functions by conceptual purpose, one file per coherent unit. Tell me
 before a file grows past roughly 300 lines. When a new function is conceptually
