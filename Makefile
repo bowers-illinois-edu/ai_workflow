@@ -8,9 +8,9 @@
 
 PYTHON ?= python3
 
-.PHONY: test test-verify-citations test-style-audit test-style-gate test-audit-guard test-first-reader test-skill-registry test-reading-experiment test-archive test-claude-app test-chatgpt-plugin test-install-links test-build-agents-md test-plugins test-plugin-rules-hook test-codex-hooks test-today test-review test-opencode test-monthly-check check-claude-app agents-md plugins app-skills archive install install-dry-run install-archive-agent uninstall-archive-agent
+.PHONY: test test-verify-citations test-style-audit test-style-gate test-coauthor-check test-audit-guard test-first-reader test-skill-registry test-reading-experiment test-archive test-claude-app test-chatgpt-plugin test-install-links test-build-agents-md test-plugins test-plugin-rules-hook test-codex-hooks test-today test-review test-opencode test-monthly-check check-claude-app agents-md plugins app-skills archive install install-dry-run install-archive-agent uninstall-archive-agent
 
-test: test-verify-citations test-style-audit test-style-gate test-audit-guard test-first-reader test-skill-registry test-reading-experiment test-archive test-claude-app test-chatgpt-plugin test-install-links test-build-agents-md test-plugins test-plugin-rules-hook test-codex-hooks test-today test-review test-opencode test-monthly-check
+test: test-verify-citations test-style-audit test-style-gate test-coauthor-check test-audit-guard test-first-reader test-skill-registry test-reading-experiment test-archive test-claude-app test-chatgpt-plugin test-install-links test-build-agents-md test-plugins test-plugin-rules-hook test-codex-hooks test-today test-review test-opencode test-monthly-check
 
 test-verify-citations:
 	$(PYTHON) skills/verify-citations/tests/test_verify_bib.py
@@ -23,6 +23,11 @@ test-style-gate:
 	$(PYTHON) skills/style-audit/tests/test_style_gate_private.py
 	$(PYTHON) skills/style-audit/tests/test_style_gate_outside_claude_code.py
 	$(PYTHON) skills/style-audit/tests/test_style_gate_said_during_a_turn.py
+
+# The short check of a draft against one named reader, which may only cut
+# or replace.
+test-coauthor-check:
+	$(PYTHON) skills/style-audit/tests/test_coauthor_check.py
 
 # The Stop hook that keeps a turn from ending until the style audit has run
 # on every document saved in it.

@@ -432,3 +432,43 @@ that fails the substitution test is still a finding.
 - **Personified statistics, documents, and theories.** A comparison that "chooses," a paper that "judges" reported values against a threshold, a report that "gives up," a count that "needs a word," a theory that "allows" compositions. Each hides the human actor. Theories imply; researchers draw, find, and decide; we compute and ask. Thresholds belong to people: a researcher treats a Bayes factor of 20 as the value at which they set a rival aside, at least provisionally. Write the person or "we" as the subject. No pattern catches this reliably; it is a judgment-pass finding.
 - **Bold run-in topic sentences opening paragraphs in teaching prose.** "**What it gives up.** Three things." draws the eye and confuses; plain subsection headings do the organizing. The scanner flags lines that begin with a bold sentence (bold-run-in-opener). Bold-led items inside a bulleted list are house style in the instruction files and are not findings; the offender is the bold sentence that opens a prose paragraph.
 - **Narration of the document, or of the meeting it records, in place of the content.** Three forms of one habit. The document describes its own compliance: "Everything this section needs is restated here so it can be read on its own" describes the writing instead of doing the work. The document describes its own layout: "There's a fix for that, and it's the last thing in these notes" and "the next two sections" say where something is and not what it is. And a document that records an event narrates the event where the content belongs: "one of you asked what happens then" instead of the question, "Then I said 'breakdown point' and 'influence curve' and we ran out of time. The rest of this is what I'd have said" instead of the answer, "In the room we took the largest of the ten" where "the next chunk replaces the largest of the ten" says what a reader can see. Jake stopped on all three forms in one class note on 2026-08-30 and named the family himself: "more self referential language that doesn't help the students." Test by deletion: strike the narration and ask whether a claim went with it. What survives the test is a marked forecast, which carries a claim the reader can hold --- "we will show below that the mean minimizes this score" --- and an unmarked one is its own finding, because a claim the document proves later, stated early as bare fact, reads as an unexplained assertion. What fails the test is a sentence that says only where you are in the file, or what happened in the room. Needs judgment, not a pattern; the scanner cannot tell a settled fact from a claim whose proof arrives later, and it cannot see a pointer at all.
+
+
+## 7. A short check against a named reader: `coauthor_check.py`
+
+```
+python3 skills/style-audit/scripts/coauthor_check.py DRAFT --pages 2 \
+    --job "He reads it once and chooses between option 6 and option 4."
+```
+
+This is one model call with no tools. On 2026-12-13 it took 13 to 16 seconds
+on a two-page memo. It exists because the two other checks made that memo
+worse. The `first-reader` agent took 15 minutes on the six-page version, and
+9 of its 10 findings asked for more text. The second reader of
+`style_gate.py`, which sees only the last four messages, reported ordinary
+terms such as "score" as undefined. Each fix added a definition, and the
+summary grew from two pages to three in two runs. Jake then stopped on what
+the fixes had produced: a p-value explained as "a count," an analogy with
+cents, and details that he could not use for the decision.
+
+The check differs from the gate's reader in three ways.
+
+- It reads a description of the reader: what he knows, what he does not
+  know, and the questions he has asked in his own words. The description is
+  `~/.claude/coauthor_reader.md`, kept out of this public repository, like
+  the first-reader persona. `--reader FILE` names another one.
+- It asks five questions in order: which sentences the reader could not use
+  for what he does with the draft, which give a person's verb to a thing,
+  which words he does not know or knows under another name, which choices
+  and numbers come with no reason, and which sentences run two points
+  together.
+- It may propose only a deletion or a replacement at most 12 words longer
+  than what it replaces. `keep_findings()` drops any other finding, and any
+  finding whose quote is not in the draft.
+
+Its findings are candidates, as scanner hits are. In the runs of
+2026-12-13 it asked to delete every sentence about an option that was not
+one of the two in the decision, and the writer kept some of those. It also
+listed a few passages only to say that they were acceptable, until the
+prompt forbade that. Nobody has compared its findings with a list of Jake's
+own stops, as `first-reader` was validated.

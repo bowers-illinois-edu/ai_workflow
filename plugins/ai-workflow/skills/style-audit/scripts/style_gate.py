@@ -263,6 +263,24 @@ REPLY START
 REPLY END
 """ % ("\n".join("%d. %s" % (k + 1, q) for k, q in enumerate(QUESTIONS)), "%s", "%s", "%s")
 
+# Jake's description of himself as a reader: what he knows, what he does not
+# know, and the questions he asks. It is a private file outside this public
+# repository (ai_workflow_private/reader/coauthor_reader.md, linked here).
+# On 2026-12-13 the reader above had no such description. It reported words
+# that Jake knows as undefined, "score" among them, each fix added a
+# definition, and a summary grew from two pages to three in two runs. Jake
+# then stopped on what the fixes had added. So the description goes to the
+# reader, with the rule that the reader never asks for more text. Nobody has
+# yet measured this prompt against replies where Jake's stops are known.
+READER_FILE = os.path.expanduser("~/.claude/coauthor_reader.md")
+READER_CHARS = 6000
+READER_BLOCK = """WHO JAKE IS AS A READER (his own description, which overrides any guess of yours about what he knows):
+%s
+
+Do not flag a word that this description says he knows. Do not ask for a definition, a derivation, or more explanation of his own field. Flag also any sentence he could not use, any sentence written below his level, and any sentence that gives an action to a thing.
+
+"""
+
 # Text in a user record that the harness injected rather than Jake typed.
 # Copied from first-reader/scripts/mine_transcripts.py, which the gate cannot
 # import: a hook must not depend on a second skill being installed.
@@ -969,7 +987,7 @@ def parse_check_args(argv):
 
 
 def run_check(draft_path, log_path, transcript_path=None, reader=call_reader,
-              point_path=None):
+              point_path=None, reader_file=None):
     """The check the assistant runs on a draft reply before sending it.
 
     Prints the scanner's findings, then the second reader's, and remembers
@@ -1026,6 +1044,18 @@ def run_check(draft_path, log_path, transcript_path=None, reader=call_reader,
     point = read_point(point_path) if point_path else None
     prompt = READER_PROMPT % (point or NO_POINT,
                               shown or "(this reply opens the session)", draft)
+    # The description of Jake goes in front of the point. With no file the
+    # prompt stays the one that was measured on 2026-09-20.
+    who = None
+    if reader_file and os.path.exists(reader_file):
+        try:
+            with open(reader_file, encoding="utf-8") as fh:
+                who = fh.read(READER_CHARS).strip()
+        except OSError:
+            who = None
+    if who:
+        prompt = prompt.replace("THE POINT OF THE PROJECT:",
+                                READER_BLOCK % who + "THE POINT OF THE PROJECT:", 1)
     stops = None
     reader_error = None
     try:
@@ -1097,7 +1127,8 @@ def main(argv, stdin_text, log_path):
             return run_check(draft, log_path,
                              transcript or newest_transcript(),
                              reader=call_reader,
-                             point_path=point or find_point_file())
+                             point_path=point or find_point_file(),
+                             reader_file=READER_FILE)
         return 0
     except Exception as e:  # noqa: BLE001
         if argv and argv[0] == "check":

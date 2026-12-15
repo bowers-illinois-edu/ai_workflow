@@ -1710,6 +1710,41 @@ class TestPointOfTheProject(GateCase):
         prompt = self.check(point)
         self.assertIn("Readers: methodologists choosing a test.", prompt)
 
+    # Jake keeps a description of himself as a reader in a private file. On
+    # 2026-12-13 the reader had no such description, reported words that
+    # Jake knows as undefined, "score" among them, and each fix made the
+    # text longer. So the description must reach the reader, with the rule
+    # that the reader does not ask for more text.
+    def test_reader_description_reaches_the_reader(self):
+        who = self.write(os.path.join(self._tmp.name, "reader.md"),
+                         "He knows what a p-value is.\n")
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            sg.run_check(self.draft(), self.log, None, self.capture,
+                         point_path=None, reader_file=who)
+        prompt = self.calls[-1]
+        self.assertIn("He knows what a p-value is.", prompt)
+        self.assertIn("Do not ask for a definition", prompt)
+        # The description comes before the point, where the reader meets it
+        # before the reply.
+        self.assertLess(prompt.index("He knows what a p-value is."),
+                        prompt.index("THE POINT OF THE PROJECT:"))
+
+    # With no description on file the prompt is the one measured on
+    # 2026-09-20, unchanged.
+    def test_without_a_reader_description_the_prompt_is_unchanged(self):
+        prompt = self.check(None)
+        self.assertNotIn("WHO JAKE IS AS A READER", prompt)
+
+    # A file that is named and missing must not stop the check.
+    def test_a_missing_reader_description_is_ignored(self):
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            sg.run_check(self.draft(), self.log, None, self.capture,
+                         point_path=None,
+                         reader_file=os.path.join(self._tmp.name, "none.md"))
+        self.assertNotIn("WHO JAKE IS AS A READER", self.calls[-1])
+
     # There is no POINT.md. The script must tell the reader so. Otherwise the
     # reader might make up a purpose for the project.
     def test_without_a_point_the_reader_is_told_none_is_on_file(self):

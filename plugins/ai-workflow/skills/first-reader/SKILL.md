@@ -38,6 +38,13 @@ which never forgets them. Neither pass covers the other's half.
 - On your own chat replies, when he is reading them to make a decision. He
   has asked for this explicitly more than once.
 
+On 2026-12-13 this pass took 15 minutes on a six-page decision memo, and 9
+of its 10 confident findings asked for more text. The memo had been four
+pages before the findings were applied. Jake wrote that day that he had
+stopped using the pass because it takes too long. For a memo that he reads
+once to make a decision, run `skills/style-audit/scripts/coauthor_check.py`,
+which takes about 15 seconds and may only cut or replace.
+
 ## How to run it
 
 When `style-audit` runs on the same draft, `both-passes` gives the order to
