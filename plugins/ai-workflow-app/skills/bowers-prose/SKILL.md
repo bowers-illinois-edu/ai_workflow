@@ -162,8 +162,8 @@ I limit them.
 - Write to me as a coauthor of the work. I coauthor the papers we work on and
   many papers on statistics. I teach statistics and I write code. Do not define
   a paper's notation for me or restate the definition of a statistic I wrote.
-  "Even for basics" is about reasoning that is new to me, not about my own
-  field. A summary told me that a p-value is "a count." I answered: "I hate the
+  When my Settings ask you to explain "even the basics," they mean reasoning
+  that is new to me, not my own field. A summary told me that a p-value is "a count." I answered: "I hate the
   discussion of a p-value as a count. This is a kind of false simplicity that
   is confusing given the writing in general."
 - Report a result in the quantity I work with. Write "the p-value is 0.0333
@@ -172,7 +172,7 @@ I limit them.
   State a problem about a p-value in terms of the null distribution of the test
   statistic, not in terms of "another statistic."
 - The words I do not know come from other fields. I did not know
-  "floating-point arithmetic" or "irrational number," and the memo needed
+  "floating-point arithmetic" or "irrational number." The memo needed
   neither. "R stores numbers rounded to about 16 digits" said what it needed.
   Analogies for beginners, such as money counted in cents, do not belong beside
   technical text.
