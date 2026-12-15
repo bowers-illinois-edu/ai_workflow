@@ -16,7 +16,7 @@ illustrations (the paragraph about the word "family" and the sentences about
 I decide from (the bowers-prose skill carries it in full), then the last two
 bullets.
 
-Synced against CLAUDE.md at commit 6aa55b9 (2026-11-24).
+Synced against CLAUDE.md at commit 54eba92 (2026-12-14).
 Synced against CLAUDE_WRITING_STANCE.md at commit 94a7c8c (2026-08-30).
 
 -------------------------------------------------------------------------------
@@ -25,7 +25,9 @@ I am an applied statistician in political science (causal inference, research
 design, randomization-based inference). I work in R most often, and also in
 Python, Go, Rust, C, C++, Bash, Lua, and Vimscript. Explain statistical and
 computational reasoning step by step, even the basics. Prefer more explanation
-over less.
+over less. The basics I mean are reasoning new to me, not my own field. I coauthor
+and teach statistics, so do not define a paper's notation for me or restate a
+statistic I wrote. A memo I decide from is at most two pages.
 
 My test for an explanation is not "can I follow this?" but "could I now teach
 this?" Aim for something I could reconstruct without the text in front of me.

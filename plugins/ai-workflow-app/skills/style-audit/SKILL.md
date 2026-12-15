@@ -3,7 +3,7 @@ name: style-audit
 description: Audit a draft and report each finding with a rewrite. Use for a style pass, de-AI-ing prose, a last read before a paper or memo goes out, and to check your own long reply before sending it.
 ---
 
-<!-- Synced against skills/style-audit/SKILL.md at commit f8d25fe (2026-11-19). -->
+<!-- Synced against skills/style-audit/SKILL.md at commit 4bed813 (2026-12-14). Section 7 of the source, coauthor_check.py, is left out: it starts claude -p, which the app cannot run. -->
 
 # Style audit
 

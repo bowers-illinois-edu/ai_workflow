@@ -20,7 +20,7 @@ most app conversations are.
 The passages are ordered here for app use: plain prose first. In CLAUDE.md they
 run in a different order.
 
-Synced against CLAUDE.md at commit 6aa55b9 (2026-11-24).
+Synced against CLAUDE.md at commit 54eba92 (2026-12-14).
 
 -------------------------------------------------------------------------------
 
