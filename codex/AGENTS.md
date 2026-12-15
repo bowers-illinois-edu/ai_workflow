@@ -168,6 +168,19 @@ A document I must decide from --- a plan, a memo, a report of results --- is a t
 - **Thresholds belong to people.** Researchers treat a Bayes factor of 20 as the value at which they set a rival aside, at least provisionally, and a sensitivity analysis needs a threshold to ask when such a decision would change. Never write that a paper or a procedure "judges" a value "against" a threshold.
 - **Internal labels are anchors, not prose.** A label like "R5," "decision 2," "collision," or "what-is-owed" may exist inside a file to mark a place, but every sentence I meet must carry the label's content in plain words --- "the requirement that the reported value exceed one when the counts favor the working theory," not "R5."
 
+### A decision memo for me as a coauthor: rules learned 2026-12-13
+
+On 2026-12-13 an assistant took most of a day to give me a memo about one decision in a package that I coauthor. The assistant let the memo grow to six pages. I refused to read it. I then stopped in nearly every sentence of the two-page summary that replaced it. The assistant had the rules above. It applied some of them where they do not belong. With the rules below I limit them.
+
+- **Write to me as a coauthor of the work.** I am a coauthor of the papers we work on and of many papers on statistics. I teach statistics. I write code. Do not define a paper's notation for me. Do not restate the definition of a statistic that I wrote. "Even for basics," above, is about reasoning that is new to me. It is not about my own field. A summary told me that a p-value is "a count." I answered: "I hate the discussion of a p-value as a count. This is a kind of false simplicity that is confusing given the writing in general."
+- **Report a result in the quantity I work with.** Write "the p-value is 0.0333 where the exact p-value is 0.0277," not "59, which is ten too many." I asked: "Why would I care about the number 10?" Use the paper's notation where it exists: "Y = 1, ..., 60," not "outcomes 1 to 60." State a problem about a p-value in terms of the null distribution of the test statistic, not in terms of "another statistic."
+- **The words I do not know come from other fields.** I did not know "floating-point arithmetic" or "irrational number." The memo did not need either. "R stores numbers rounded to about 16 digits" says what it needed. Analogies for beginners, such as money counted in cents, do not belong beside technical text.
+- **Ask "why say this?" of every clause. Cut the clause that has no answer.** I asked it of ", where d is the degree" and of ", with no rounding error." "Derive every computed number," above, is about the numbers I need for the decision. It does not license a number I do not need.
+- **Say first why I am reading.** The opening paragraph says what decision waits on me and what work waits on that decision. Each example says why the writer chose it and what it shows. I asked "why that degree?" Of "R drops a small score" I wrote "unmotivated. who cares."
+- **No clause joined by ", and".** Write two sentences. A list such as "options 2, 3, and 4" is fine.
+- **The actor rule above has no exception for technical nouns.** "An assignment treats ranks 1 and 36," "an example has all 1770 assignments," and "CMRSS places a value" each stopped me. A person does the action, or R or the package computes, stores, and returns.
+- **Write a lot less. Check it in minutes.** A memo I decide from is at most two pages, with one sentence for an idea. I read it once. Run one short check, such as `skills/style-audit/scripts/coauthor_check.py`. Then hand me the draft. Do not tell me that the draft is not ready.
+
 ## Plain Text and ASCII Only
 
 I work in markdown and LaTeX because I want plain text that moves cleanly between platforms, editors, and compilers. **Never use unicode characters in any file you write or edit.** This includes but is not limited to:
