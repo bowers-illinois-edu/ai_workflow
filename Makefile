@@ -8,7 +8,7 @@
 
 PYTHON ?= python3
 
-.PHONY: test test-verify-citations test-style-audit test-style-gate test-coauthor-check test-audit-guard test-first-reader test-skill-registry test-reading-experiment test-archive test-claude-app test-chatgpt-plugin test-install-links test-build-agents-md test-plugins test-plugin-rules-hook test-codex-hooks test-today test-review test-opencode test-monthly-check check-claude-app agents-md plugins app-skills archive install install-dry-run install-archive-agent uninstall-archive-agent
+.PHONY: test test-verify-citations test-style-audit test-style-gate test-coauthor-check test-audit-guard test-first-reader test-skill-registry test-reading-experiment test-archive test-claude-app test-chatgpt-plugin test-install-links test-build-agents-md test-plugins test-plugin-rules-hook test-codex-hooks test-today test-review test-opencode test-monthly-check check-claude-app codex agents-md plugins app-skills archive install install-dry-run install-archive-agent uninstall-archive-agent
 
 test: test-verify-citations test-style-audit test-style-gate test-coauthor-check test-audit-guard test-first-reader test-skill-registry test-reading-experiment test-archive test-claude-app test-chatgpt-plugin test-install-links test-build-agents-md test-plugins test-plugin-rules-hook test-codex-hooks test-today test-review test-opencode test-monthly-check
 
@@ -119,6 +119,14 @@ check-claude-app:
 # tracked, and test-build-agents-md fails when it is behind its sources.
 agents-md:
 	$(PYTHON) scripts/build_agents_md.py
+
+# The one command to run after editing CLAUDE.md, CLAUDE_CODING.md, or
+# CLAUDE_WRITING_STANCE.md. It rebuilds the file Codex reads and the copies in
+# the plugins, then runs the tests, some of which fail when a copy is behind.
+codex:
+	$(MAKE) agents-md
+	$(MAKE) plugins
+	$(MAKE) test
 
 # The plugin directories hold the real files, because Codex and ChatGPT copy a
 # plugin directory without following symlinks. Two directories have to exist
