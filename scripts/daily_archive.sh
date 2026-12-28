@@ -73,6 +73,11 @@ desktop_notify() {
   fi
 }
 
+# Jake is often typing while this job runs. A turn typed after the copy below
+# is not in the archive or the corpus until the next night, so the check must
+# not call it missing. Taken before the copy, in UTC as the transcripts are.
+STARTED="$(date -u +%Y-%m-%dT%H:%M:%S)"
+
 {
   /usr/bin/env python3 "$REPO/scripts/archive_transcripts.py"
   /usr/bin/env python3 "$MINE" --root "$ARCHIVE/projects" --tail 0 --out "$CORPUS"
@@ -80,7 +85,7 @@ desktop_notify() {
 
 mkdir -p "$(dirname "$CHECK")"
 /usr/bin/env python3 "$MINE" --check "$CORPUS" --root "$ARCHIVE/projects" \
-  --live "$HOME/.claude/projects" >"$CHECK.partial" 2>>"$LOG"
+  --live "$HOME/.claude/projects" --typed-before "$STARTED" >"$CHECK.partial" 2>>"$LOG"
 status=$?
 mv "$CHECK.partial" "$CHECK"
 

@@ -38,6 +38,8 @@ test-audit-guard:
 test-first-reader:
 	$(PYTHON) skills/first-reader/tests/test_mine_transcripts.py
 	$(PYTHON) skills/first-reader/tests/test_mine_said_during_a_turn.py
+	$(PYTHON) skills/first-reader/tests/test_check_turn_typed_during_job.py
+	$(PYTHON) skills/first-reader/tests/test_mine_all_and_only_his_words.py
 
 # Every skill has to be listed in CLAUDE.md and in the README install loop,
 # or it loads only when someone names it by hand.
@@ -57,6 +59,7 @@ test-reading-experiment:
 test-archive:
 	$(PYTHON) scripts/tests/test_archive_transcripts.py
 	$(PYTHON) scripts/tests/test_daily_archive.py
+	$(PYTHON) scripts/tests/test_daily_archive_turn_during_run.py
 	$(PYTHON) scripts/tests/test_slack_post.py
 
 test-claude-app:

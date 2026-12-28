@@ -463,8 +463,11 @@ class TestDialogAnswers(MineCase):
 
 
 class TestSaidBeforeAnyTypedTurn(MineCase):
-    """A session can begin with a slash command, which is not a row. What he
-    says during that first turn has no row to go on."""
+    """A session can begin with a slash command, which is not a row. Until
+    2026-12-28 what he said during that first turn was left out. That day Jake
+    asked for all of the text he types, so a message he typed there is a row.
+    An option he picked there is Claude's text and is still left out unless a
+    row came before it."""
 
     def records(self):
         q = "Which project should the handoff cover?"
@@ -473,22 +476,21 @@ class TestSaidBeforeAnyTypedTurn(MineCase):
             human("<command-name>/handoff</command-name>",
                   "2026-08-01T10:00:00.000Z"),
             assistant("Reading the project.", "2026-08-01T10:00:10.000Z"),
-            typed_while_working("Skip the archive folder.",
-                                "2026-08-01T10:00:20.000Z"),
-            dialog("ask1", qs, "2026-08-01T10:00:30.000Z"),
+            dialog("ask1", qs, "2026-08-01T10:00:20.000Z"),
             dialog_answered("ask1", qs, {q: "This one"},
-                            "2026-08-01T10:00:40.000Z"),
+                            "2026-08-01T10:00:30.000Z"),
+            typed_while_working("Skip the archive folder.",
+                                "2026-08-01T10:00:40.000Z"),
             assistant("The handoff is written.", "2026-08-01T10:01:00.000Z"),
             human("Thank you.", "2026-08-01T10:02:00.000Z")]
 
-    def test_no_row_is_made_for_it(self):
-        """A new row would be counted by the scripts that count rows. So no
-        row is made, and the later row does not take what was said before
-        it."""
+    def test_what_he_typed_is_a_row_and_what_he_picked_is_not(self):
         rows = self.mine(*self.records())
-        self.assertEqual([r["human"] for r in rows], ["Thank you."])
-        self.assertEqual(rows[0]["typed_while_working"], [])
-        self.assertEqual(rows[0]["dialog_answers"], [])
+        self.assertEqual([r["human"] for r in rows],
+                         ["Skip the archive folder.", "Thank you."])
+        for row in rows:
+            self.assertEqual(row["typed_while_working"], [])
+            self.assertEqual(row["dialog_answers"], [])
 
     def test_caller_can_learn_what_was_left_out(self):
         """Leaving something out without saying so is how the corpus lost
@@ -496,7 +498,7 @@ class TestSaidBeforeAnyTypedTurn(MineCase):
         row when the caller passes a list for it."""
         left_out = []
         self.mine(*self.records(), left_out=left_out)
-        self.assertEqual(len(left_out), 2)
+        self.assertEqual([x["answer"] for x in left_out], ["This one"])
 
     def test_command_line_reports_how_many_were_left_out(self):
         """The nightly job's log must show the count, before the summary
@@ -507,8 +509,8 @@ class TestSaidBeforeAnyTypedTurn(MineCase):
         with contextlib.redirect_stderr(err):
             self.assertEqual(mt.main(["--root", self.d, "--out", out]), 0)
         lines = err.getvalue().strip().splitlines()
-        self.assertIn("2 came before", lines[0])
-        self.assertTrue(lines[-1].startswith("1 turns, "), lines[-1])
+        self.assertIn("1 options picked before", lines[0])
+        self.assertTrue(lines[-1].startswith("2 turns, "), lines[-1])
 
 
 class TestWhatWasInTheCorpusDoesNotChange(MineCase):

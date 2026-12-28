@@ -39,14 +39,18 @@ job access. See default_corpus_path below.
 and keeps the ones Claude Code has deleted. The nightly job builds from there.
 
     python3 mine_transcripts.py --check corpus.jsonl \
-        --root ~/Claude_Transcript_Archive/projects --live ~/.claude/projects
+        --root ~/Claude_Transcript_Archive/projects --live ~/.claude/projects \
+        --typed-before 2026-12-14T15:30:00
 
 builds nothing. It prints one line, "month source turns-in-source
 turns-in-corpus", for each month in which the corpus holds fewer turns than
-the archive or Claude Code's folder, and exits 1 when there is any.
+the archive or Claude Code's folder, and exits 1 when there is any. With
+--typed-before (UTC) it counts only turns typed before that time. The nightly
+job passes the time it started, for the reason given in check_corpus.
 
 Output is one JSON object per line, sorted by timestamp, one for each turn
-the person typed at a prompt:
+the person typed at a prompt, words typed after a slash command or "!"
+included:
     {"n", "ts", "project", "session", "model", "assistant", "human",
      "typed_while_working", "dialog_answers"}
 where "model" names the model that wrote the assistant prose. The last two
@@ -147,6 +151,44 @@ def is_human_turn(rec):
     return bool(rec.get("promptSource"))
 
 
+# Messages that Claude Code marks as sent by a program and that Jake may have
+# typed, as (session, time). Nothing in such a record settles who typed it. He
+# asked on 2026-12-28 for all of the text he types, so a doubtful one is kept.
+KEPT_BY_NAME = {
+    ("ab5c8c4f-4c22-4192-9e64-e4223026540b", "2026-09-08T02:31:51.514Z"),  # "help"
+}
+
+
+def sent_by_a_program(rec):
+    """True for a prompt that a program sent through `claude -p`. Both marks
+    are needed: an editor or the desktop app can also leave out the origin,
+    and the person types there."""
+    return (rec.get("entrypoint") == "sdk-cli"
+            and (rec.get("origin") or {}).get("kind") is None)
+
+
+COMMAND_ARGS = re.compile(r"<command-args>(.*?)</command-args>", re.DOTALL)
+BASH_INPUT = re.compile(r"<bash-input>(.*?)</bash-input>", re.DOTALL)
+
+
+def words_after_a_command(rec):
+    """What the person typed after a slash command, or after "!" to run a
+    shell command, or "" when the record is neither. Claude Code wraps both
+    in tags. Only a terminal session counts, because an editor sends commands
+    such as /model when the person picks from a menu."""
+    if (rec.get("type") != "user" or rec.get("isMeta")
+            or rec.get("entrypoint") != "cli"):
+        return ""
+    text = text_of(rec.get("message")).lstrip()
+    if text.startswith("<bash-input>"):
+        found = BASH_INPUT.search(text)
+    elif text.startswith("<command-"):
+        found = COMMAND_ARGS.search(text)
+    else:
+        return ""
+    return found.group(1).strip() if found else ""
+
+
 def typed_while_working(rec):
     """The words of a message the person typed while Claude was working, or
     "" when the record is not one.
@@ -179,15 +221,16 @@ DIALOG_TOOL = "AskUserQuestion"
 
 
 def dialogs_opened(rec):
-    """Ids of the dialogs an assistant record opens. The answer comes back
-    as a tool result, the shape every tool's output has, and the id is what
-    tells a dialog's result from the others."""
+    """The dialogs an assistant record opens, as {id: questions}. The answer
+    comes back as a tool result, the shape every tool's output has, and the
+    id is what tells a dialog's result from the others."""
     content = (rec.get("message") or {}).get("content")
     if not isinstance(content, list):
-        return []
-    return [b.get("id") for b in content
+        return {}
+    return {b.get("id"): (b.get("input") or {}).get("questions") or []
+            for b in content
             if isinstance(b, dict) and b.get("type") == "tool_use"
-            and b.get("name") == DIALOG_TOOL]
+            and b.get("name") == DIALOG_TOOL}
 
 
 def only_offered_options(answer, labels):
@@ -203,11 +246,52 @@ def only_offered_options(answer, labels):
     return not rest.replace(",", "").strip()
 
 
+def was_typed(answer, question):
+    """True when the person typed the answer. Claude wrote the words of every
+    option, so an answer picked from the options is not his prose."""
+    labels = [o.get("label") for o in question.get("options") or []
+              if isinstance(o, dict)]
+    return not (answer in labels or (
+        question.get("multiSelect") and only_offered_options(answer, labels)))
+
+
+def answers_before_closing(rec, opened):
+    """What the person answered in a dialog he closed before the last
+    question, in the form dialog_answers returns. Claude Code marks the result
+    as an error and keeps the answers only in its text, where each question
+    is followed by "Answer: ..." or "(No answer provided)"."""
+    content = (rec.get("message") or {}).get("content")
+    if rec.get("type") != "user" or not isinstance(content, list):
+        return []
+    out = []
+    for block in content:
+        if not (isinstance(block, dict) and block.get("is_error")
+                and block.get("type") == "tool_result"
+                and block.get("tool_use_id") in opened):
+            continue
+        text = text_of({"content": block.get("content")})
+        questions = [q for q in opened[block["tool_use_id"]]
+                     if isinstance(q, dict) and q.get("question")]
+        # An answer ends where the next question or the closing note begins.
+        ends = ['\n- "%s"' % q["question"] for q in questions] + ["\n\nNote: "]
+        for q in questions:
+            _, found, rest = text.partition(
+                '- "%s"\n  Answer: ' % q["question"])
+            if not found:
+                continue
+            answer = rest[:min([rest.find(e) for e in ends if e in rest]
+                               or [len(rest)])].strip()
+            if answer:
+                out.append({"question": q["question"], "answer": answer,
+                            "typed": was_typed(answer, q), "notes": ""})
+    return out
+
+
 def dialog_answers(rec, opened):
     """What the person answered in a dialog: one {"question", "answer",
     "typed", "notes"} per question, in the order Claude asked them. Empty
-    for any other record, and for a dialog he closed without answering,
-    which Claude Code marks is_error.
+    for any other record, and for a dialog he closed, which Claude Code marks
+    is_error and answers_before_closing reads.
     """
     content = (rec.get("message") or {}).get("content")
     result = rec.get("toolUseResult")
@@ -230,17 +314,11 @@ def dialog_answers(rec, opened):
         answer = answers.get(asked)
         if not isinstance(answer, str) or not answer.strip():
             continue
-        labels = [o.get("label") for o in q.get("options") or []
-                  if isinstance(o, dict)]
-        # Claude wrote the words of every option, so a picked answer is
-        # not the person's prose. Anything else he typed himself.
-        picked = answer in labels or (
-            q.get("multiSelect") and only_offered_options(answer, labels))
         # Older dialogs have no annotations, and most answers have no note.
         note = notes.get(asked) if isinstance(notes, dict) else None
         note = note.get("notes") if isinstance(note, dict) else None
         out.append({"question": asked, "answer": answer,
-                    "typed": not picked, "notes": note or ""})
+                    "typed": was_typed(answer, q), "notes": note or ""})
     return out
 
 
@@ -304,38 +382,68 @@ def mine(root, since=None, project=None, tail=DEFAULT_TAIL, left_out=None):
     current copy) is one turn and is kept once.
 
     What the person said during a turn (a message typed while Claude was
-    working, an answer in a dialog) is not a row. It goes on the row of the
-    turn it was said in, the last turn typed at a prompt before it in that
-    session, in that row's "typed_while_working" or "dialog_answers" list.
-    Scripts that count rows or read a row's "human" therefore see what they
-    saw before these were read. Something said before the first typed turn
-    of its session, as when the session opens with a slash command, has no
+    working, an answer in a dialog) goes on the row of the turn it was said
+    in, the last row before it in that session, in that row's
+    "typed_while_working" or "dialog_answers" list. When the session has no
+    row yet, as when it opens with a slash command, words he typed become a
+    row themselves. An option he picked there is Claude's text and gets no
     row. It is appended to left_out when the caller passes a list, so that
     the caller can report it.
+
+    Words typed after a slash command or after "!" are a row too. A prompt
+    that a program sent is not. Jake, 2026-12-28: "I want you to use all of
+    the text that I myself type."
     """
     pairs = []
     seen = {}             # key of a typed turn -> its row
     seen_during = set()   # what was said during turns, across both copies
 
+    def cut(prose):
+        return prose[-tail:] if tail else prose
+
+    # The two functions below are called from the loop and pair the words with
+    # the session, prose, and model that the loop holds at that moment.
+    def row_for(ts, typed, prose):
+        """The row for words the person typed, made the first time they are
+        seen. The other copy of the session gives the same words again."""
+        if since and ts[:10] < since:
+            return None
+        key = (session, ts, typed)
+        if key not in seen:
+            seen[key] = {"ts": ts, "project": proj, "session": session,
+                         "model": previous_model, "assistant": cut(prose),
+                         "human": typed,
+                         "typed_while_working": [], "dialog_answers": []}
+            pairs.append(seen[key])
+        return seen[key]
+
     def keep_during(row, field, item):
-        """Put one thing said during a turn on its row, once. Called from
-        the loop below, it pairs the item with the prose and the model that
-        the loop holds at that moment, as the loop does for a row."""
+        """Put one thing said during a turn on its row, once, and return the
+        row the person is now in."""
         if since and item["ts"][:10] < since:
-            return
+            return row
+        if row is None:
+            # A typed answer responds to the question, so the question joins
+            # the prose. A note typed beside a picked option is his text too.
+            asked = item.get("question")
+            typed = item.get("human") or (
+                item["answer"] if item["typed"] else item["notes"])
+            if typed:
+                prose = "\n\n".join(p for p in (previous_prose, asked) if p)
+                return row_for(item["ts"], typed, prose)
         key = (session, field, item["ts"],
                item.get("human") or item.get("question"))
         if key in seen_during:
-            return
+            return row
         seen_during.add(key)
-        item = dict(item, model=previous_model,
-                    assistant=previous_prose[-tail:] if tail
-                    else previous_prose)
+        item = dict(item, model=previous_model, assistant=cut(previous_prose))
         if row is not None:
             row[field].append(item)
         elif left_out is not None:
             left_out.append(dict(item, project=proj, session=session,
                                  field=field))
+        return row
+
     for path in session_files(root):
         proj = os.path.basename(os.path.dirname(path))
         if project and project not in proj:
@@ -344,7 +452,7 @@ def mine(root, since=None, project=None, tail=DEFAULT_TAIL, left_out=None):
         previous_prose = ""
         previous_model = ""
         row = None       # the typed turn the person is in, once there is one
-        opened = set()   # dialogs Claude has opened in this file
+        opened = {}      # dialogs Claude has opened in this file
         for rec in records_in(path):
             if rec.get("type") == "assistant":
                 opened.update(dialogs_opened(rec))
@@ -360,32 +468,20 @@ def mine(root, since=None, project=None, tail=DEFAULT_TAIL, left_out=None):
             ts = rec.get("timestamp", "")
             said = typed_while_working(rec)
             if said:
-                keep_during(row, "typed_while_working",
-                            {"ts": ts, "human": said})
-            for answer in dialog_answers(rec, opened):
-                keep_during(row, "dialog_answers", dict(answer, ts=ts))
-            if not is_human_turn(rec):
-                continue
-            typed = text_of(rec.get("message")).strip()
-            if not typed or is_machinery(typed):
-                continue
-            if since and ts[:10] < since:
-                # The turn has no row, so what is said during it has none.
-                row = None
-                continue
-            key = (session, ts, typed)
-            if key in seen:
-                # The other copy of the session may hold more of this turn.
-                row = seen[key]
-                continue
-            row = {"ts": ts, "project": proj, "session": session,
-                   "model": previous_model,
-                   "assistant": previous_prose[-tail:] if tail
-                   else previous_prose,
-                   "human": typed,
-                   "typed_while_working": [], "dialog_answers": []}
-            seen[key] = row
-            pairs.append(row)
+                row = keep_during(row, "typed_while_working",
+                                  {"ts": ts, "human": said})
+            for answer in (dialog_answers(rec, opened)
+                           or answers_before_closing(rec, opened)):
+                row = keep_during(row, "dialog_answers", dict(answer, ts=ts))
+            typed = words_after_a_command(rec)
+            if not typed and is_human_turn(rec):
+                typed = text_of(rec.get("message")).strip()
+                if is_machinery(typed) or (
+                        sent_by_a_program(rec)
+                        and (session, ts) not in KEPT_BY_NAME):
+                    continue
+            if typed:
+                row = row_for(ts, typed, previous_prose)
 
     pairs.sort(key=lambda r: r["ts"])
     for i, row in enumerate(pairs):
@@ -402,7 +498,7 @@ def turns_by_month(rows):
     return collections.Counter(r["ts"][:7] for r in rows)
 
 
-def check_corpus(corpus_path, archive_root, live_root):
+def check_corpus(corpus_path, archive_root, live_root, typed_before=None):
     """Months where the corpus holds fewer turns than a source of them.
 
     Returns (month, source, turns in source, turns in corpus) for each short
@@ -411,8 +507,17 @@ def check_corpus(corpus_path, archive_root, live_root):
     fewer than Claude Code's folder means the archive step failed and new
     sessions are not being kept.
 
-    Turns typed after the corpus was written are not missing from it, and the
-    nightly job often runs while a session is open, so those are not counted.
+    The nightly job often runs while a session is open. A turn typed after the
+    job copied the sessions cannot be in the corpus until the next night, so
+    it is not missing. The job therefore passes the time it started as
+    typed_before, "YYYY-MM-DDTHH:MM:SS" in UTC, and only turns typed before
+    that second are counted. The same limit applies to the corpus. The copy
+    can catch a turn typed just after the start, and counting that turn in
+    the corpus alone would make up for one that was lost.
+
+    Without typed_before, turns typed after the corpus was written are left
+    out. That still counts a turn typed between the copy and the writing of
+    the corpus, which caused six false reports in December 2026.
     """
     corpus_rows = []
     written = ""
@@ -422,11 +527,18 @@ def check_corpus(corpus_path, archive_root, live_root):
         written = datetime.datetime.fromtimestamp(
             os.path.getmtime(corpus_path), datetime.timezone.utc
         ).strftime("%Y-%m-%dT%H:%M:%S")
-    in_corpus = turns_by_month(corpus_rows)
+
+    def counted(row):
+        typed = row["ts"][:19]
+        if typed_before:
+            return typed < typed_before
+        return not written or typed <= written
+
+    in_corpus = turns_by_month(r for r in corpus_rows if counted(r))
 
     short = []
     for source, root in (("archive", archive_root), ("live", live_root)):
-        rows = [r for r in mine(root) if not written or r["ts"][:19] <= written]
+        rows = [r for r in mine(root) if counted(r)]
         for month, n in turns_by_month(rows).items():
             if in_corpus.get(month, 0) < n:
                 short.append((month, source, n, in_corpus.get(month, 0)))
@@ -466,12 +578,17 @@ def main(argv=None, home=None):
     parser.add_argument("--live", default=DEFAULT_ROOT,
                         help="Claude Code's own transcript folder, used by "
                              "--check (default: %(default)s)")
+    parser.add_argument("--typed-before", metavar="YYYY-MM-DDTHH:MM:SS",
+                        help="with --check, count only turns typed before "
+                             "this UTC time, such as the time the job that "
+                             "built the corpus started")
     args = parser.parse_args(argv)
 
     if args.check:
         short = check_corpus(os.path.expanduser(args.check),
                              os.path.expanduser(args.root),
-                             os.path.expanduser(args.live))
+                             os.path.expanduser(args.live),
+                             typed_before=args.typed_before)
         for month, source, n, found in short:
             print("%s %s %d %d" % (month, source, n, found))
         return 1 if short else 0
@@ -497,8 +614,8 @@ def main(argv=None, home=None):
     # where a person would look to learn that something was not kept.
     sys.stderr.write(
         "%d messages typed while Claude worked and %d dialog answers kept "
-        "with the turns they were said in; %d came before the first turn "
-        "typed at a prompt in their session and were left out\n"
+        "with the turns they were said in; %d options picked before the "
+        "first typed turn of their session were left out\n"
         % (sum(len(r["typed_while_working"]) for r in rows),
            sum(len(r["dialog_answers"]) for r in rows), len(left_out)))
     chars = sum(len(r["human"]) for r in rows)
