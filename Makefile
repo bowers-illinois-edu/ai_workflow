@@ -28,6 +28,7 @@ test-style-gate:
 # or replace.
 test-coauthor-check:
 	$(PYTHON) skills/style-audit/tests/test_coauthor_check.py
+	$(PYTHON) skills/style-audit/tests/test_coauthor_check_which_model.py
 
 # The Stop hook that keeps a turn from ending until the style audit has run
 # on every document saved in it.

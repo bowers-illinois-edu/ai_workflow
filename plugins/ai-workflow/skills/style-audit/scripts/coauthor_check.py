@@ -17,6 +17,13 @@ gate's reader in three ways. It is told who the reader is and what he knows.
 It asks first which sentences he could not use. And it may propose only a
 deletion or a replacement of about the same length: keep_findings() drops
 any fix that adds text, whatever the model was told.
+
+Which company's model reads the draft depends on the program that runs this
+script. Claude Code gets Claude. Codex gets an OpenAI model, because Jake
+does not want Codex to call Claude (2026-12-27). Anywhere else no model reads
+the draft, because an open-weight model must not call a model in the cloud
+(2026-10-28). Codex blocks the network for the commands it runs, so there the
+script works only when it is approved to run outside Codex's sandbox.
 """
 import json
 import os
@@ -26,7 +33,13 @@ import sys
 import time
 
 DEFAULT_READER = os.path.expanduser("~/.claude/coauthor_reader.md")
-DEFAULT_MODEL = "sonnet"
+DEFAULT_MODEL = "sonnet"  # for Claude; Codex uses its own default
+# The variables by which each program marks the shells it starts.
+CLAUDE_CODE_MARK = "CLAUDECODE"
+CODEX_MARK = "CODEX_THREAD_ID"
+NO_MODEL = ("No model read this draft. This shell belongs to neither Claude "
+            "Code nor Codex, and an open-weight model must not send a draft "
+            "to a model in the cloud.")
 TIMEOUT = 240
 # The same mark style_gate.py sets, so that this call's own Stop hook does
 # not log its output as one more unchecked reply.
@@ -109,14 +122,45 @@ def build_prompt(draft, reader, point, job, pages):
     ])
 
 
-def call_model(prompt, model=DEFAULT_MODEL):
-    """One `claude -p` call with no tools and no saved session."""
+def which_program(environ):
+    """The program whose model reads the draft: "codex", "claude", or None.
+
+    Codex is asked about first. When both marks are set we cannot tell which
+    program started the other, and this order never sends a draft from Codex
+    to Claude."""
+    if environ.get(CODEX_MARK):
+        return "codex"
+    if environ.get(CLAUDE_CODE_MARK) == "1":
+        return "claude"
+    return None
+
+
+def reader_command(program, model=None):
+    """The command that reads a prompt on stdin and prints one answer. It
+    saves no session, because the draft is private."""
+    if program == "claude":
+        return ["claude", "-p", "--model", model or DEFAULT_MODEL,
+                "--no-session-persistence",
+                "--strict-mcp-config", "--mcp-config", '{"mcpServers":{}}']
+    # `codex exec` starts an agent, so it gets a read-only sandbox. Jake's
+    # settings and his AGENTS.md are left out: they carry plugins and tell an
+    # assistant how to work, and this one only answers a question.
+    command = ["codex", "exec", "--ephemeral", "--skip-git-repo-check",
+               "--ignore-user-config", "--sandbox", "read-only",
+               "-c", "project_doc_max_bytes=0"]
+    if model:
+        command += ["--model", model]
+    return command + ["-"]
+
+
+def call_model(prompt, program="claude", model=None):
+    """One call to the program's own model. Raises OSError on any failure
+    and never tries the other company's model."""
     env = dict(os.environ, **{READER_MARK: "1"})
     # A new session so that a timeout can kill the helpers too
     # (see call_reader in style_gate.py).
     proc = subprocess.Popen(
-        ["claude", "-p", "--model", model, "--no-session-persistence",
-         "--strict-mcp-config", "--mcp-config", '{"mcpServers":{}}'],
+        reader_command(program, model),
         stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
         text=True, start_new_session=True, env=env)
     try:
@@ -128,7 +172,7 @@ def call_model(prompt, model=DEFAULT_MODEL):
             pass
         raise OSError("the model took longer than %d seconds" % TIMEOUT)
     if proc.returncode != 0:
-        raise OSError(err.strip()[-200:] or "claude -p failed")
+        raise OSError(err.strip()[-200:] or "%s failed" % program)
     return out
 
 
@@ -196,6 +240,10 @@ def main(argv):
     if not argv or argv[0].startswith("--"):
         print(__doc__)
         return 2
+    program = which_program(os.environ)
+    if program is None:
+        print(NO_MODEL)
+        return 1
     path = argv[0]
     with open(path) as handle:
         draft = handle.read()
@@ -207,8 +255,15 @@ def main(argv):
     prompt = build_prompt(draft, reader, find_point(os.path.dirname(path)),
                           job, pages)
     started = time.time()
-    findings = parse_findings(call_model(prompt,
-                                         option(argv, "--model", DEFAULT_MODEL)))
+    try:
+        raw = call_model(prompt, program, option(argv, "--model", None))
+    except OSError as error:
+        # Said in words, so that a failed call is not taken for a draft
+        # with no faults.
+        print("No model read this draft. The call to %s failed: %s"
+              % (program, error))
+        return 1
+    findings = parse_findings(raw)
     seconds = time.time() - started
     if findings is None:
         print("The model returned no list of findings.")

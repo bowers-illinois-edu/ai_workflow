@@ -451,6 +451,15 @@ summary grew from two pages to three in two runs. Jake then stopped on what
 the fixes had produced: a p-value explained as "a count," an analogy with
 cents, and details that he could not use for the decision.
 
+In Claude Code, Claude reads the draft. In Codex an OpenAI model reads it,
+through `codex exec`, because Jake does not want Codex to call Claude. The
+model receives the draft, `POINT.md`, and the private description of the
+reader. On 2026-12-28 Jake agreed, for now, that OpenAI may receive that
+description each time Codex checks a memo of his. Codex blocks the network for the commands it runs, so the script needs
+approval there. If the approval is refused, do not work around the refusal. In
+OpenCode or any other shell no model reads the draft, and the script prints
+that.
+
 The check differs from the gate's reader in three ways.
 
 - It reads a description of the reader: what he knows, what he does not
