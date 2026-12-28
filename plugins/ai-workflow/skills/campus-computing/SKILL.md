@@ -26,10 +26,34 @@ out of the file.
    seconds. Nothing that loops over redrawn assignments or simulated
    datasets. A 100,000-draw run filled its 36 GB on 7 November.
 2. Koelsch, lager, and porter are single machines with no scheduler.
-   Koelsch has 40 cores and 251 GB (`ssh koelsch-lager`). A run there
-   starts at once and suits one job of a few hours. Start it under
-   `nohup` and write a log that ends with a line beginning `finished`,
-   so a watcher can tell a finished run from a dead one.
+   Koelsch has 40 cores and 251 GB. A run there starts at once and suits
+   one job of a few hours. Start it under `nohup` and write a log that
+   ends with a line beginning `finished`, so a watcher can tell a
+   finished run from a dead one.
+
+   The ssh name for koelsch depends on which of Jake's computers the
+   session runs on. Run `hostname -s` first. These facts were read on 28
+   December 2026.
+
+   - On the MacBook (`macbook-pro-m3`), `ssh koelsch-lager` reaches
+     koelsch through lager, and `ssh koelsch` reaches it through porter.
+     Jake added the lager route on 6 November 2026, while porter refused
+     connections. The same file defines `keeling-lager`. The MacBook's
+     ssh settings keep the key in the macOS keychain, so no passphrase
+     is asked for.
+   - On the Mac mini (`bwmini`), the only name is `ssh koelsch`. It goes
+     through lager. There is no `koelsch-lager`, no `keeling-lager` and
+     no entry for porter. A copy of the MacBook's file is at
+     `~/.ssh/macbook_config` there, for reference.
+   - On `bwmini` the ssh key needs a passphrase. The shell an assistant
+     runs commands in cannot ask Jake for it. So Jake first opens one
+     connection in his own terminal:
+     `ssh -M -S ~/.ssh/cm-koelsch -o ControlPersist=4h -fN koelsch`.
+     The assistant then reuses it with
+     `ssh -n -S ~/.ssh/cm-koelsch -o BatchMode=yes koelsch '<command>'`.
+   - On koelsch, `R` and `Rscript` are not on the search path. R 4.6.2 is
+     at `~/miniforge3/envs/mambaR461/bin/Rscript` (OpenBLAS 0.3.34) and
+     at `~/miniforge3/envs/mambaR/bin/Rscript` (OpenBLAS 0.3.30).
 3. Keeling is a Slurm cluster where Jake owns four nodes, keeling-h22
    to h25, with 24 cores and 256 GB each (`ssh keeling-lager`,
    partition `jwbowers`, account `pol-jwbowers-group`). No other user
