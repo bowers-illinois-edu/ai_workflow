@@ -3,7 +3,7 @@ name: bowers-prose
 description: Jake Bowers's writing rules with three passages of his own prose. Use when writing, editing, or revising prose for a paper, grant, memo, referee report, response to reviewers, or long email.
 ---
 
-<!-- Synced against CLAUDE.md at commit 6aa55b9 (2026-11-24). -->
+<!-- Synced against CLAUDE.md at commit 54eba92 (2026-12-14). -->
 <!-- Synced against CLAUDE_WRITING_STANCE.md at commit 94a7c8c (2026-08-30). -->
 
 These rules cover any writing you help me with --- technical papers, grant
@@ -150,6 +150,46 @@ without the file open. This is a rule about self-containment, not about level.
   "collision" may exist inside a file to mark a place, but every sentence I meet
   has to carry the label's content in plain words --- "the requirement that the
   reported value exceed one when the counts favor the working theory," not "R5."
+
+A decision memo for me as a coauthor:
+
+On 2026-12-13 an assistant let a memo about one decision in a package I
+coauthor grow to six pages. I refused to read it. I then stopped in nearly
+every sentence of the two-page summary that replaced it. The assistant had
+applied some of the rules above where they do not belong. With the rules below
+I limit them.
+
+- Write to me as a coauthor of the work. I coauthor the papers we work on and
+  many papers on statistics. I teach statistics and I write code. Do not define
+  a paper's notation for me or restate the definition of a statistic I wrote.
+  When my Settings ask you to explain "even the basics," they mean reasoning
+  that is new to me, not my own field. A summary told me that a p-value is "a count." I answered: "I hate the
+  discussion of a p-value as a count. This is a kind of false simplicity that
+  is confusing given the writing in general."
+- Report a result in the quantity I work with. Write "the p-value is 0.0333
+  where the exact p-value is 0.0277," not "59, which is ten too many." Use the
+  paper's notation where it exists: "Y = 1, ..., 60," not "outcomes 1 to 60."
+  State a problem about a p-value in terms of the null distribution of the test
+  statistic, not in terms of "another statistic."
+- The words I do not know come from other fields. I did not know
+  "floating-point arithmetic" or "irrational number." The memo needed
+  neither. "R stores numbers rounded to about 16 digits" said what it needed.
+  Analogies for beginners, such as money counted in cents, do not belong beside
+  technical text.
+- Ask "why say this?" of every clause. Cut the clause that has no answer.
+  "Derive every computed number," above, covers the numbers I need for the
+  decision. It does not license a number I do not need.
+- Say first why I am reading. The opening paragraph says what decision waits on
+  me and what work waits on that decision. Each example says why the writer
+  chose it and what it shows.
+- No clause joined by ", and". Write two sentences. A list such as "options 2,
+  3, and 4" is fine.
+- The actor rule above has no exception for technical nouns. "An assignment
+  treats ranks 1 and 36" and "CMRSS places a value" each stopped me. A person
+  does the action, or R or the package computes, stores, and returns.
+- Write a lot less. A memo I decide from is at most two pages, with one
+  sentence for an idea. I read it once. Check it in minutes, then hand me the
+  draft. Do not tell me that the draft is not ready.
 
 Non-negotiables when editing my writing:
 
