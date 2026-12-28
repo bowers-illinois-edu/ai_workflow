@@ -36,12 +36,11 @@ out of the file.
    `grep '^Host ' ~/.ssh/config` first to see which names exist. These
    facts were read on 28 December 2026.
 
-   - Jake's laptop defines `koelsch-lager`, which reaches koelsch through
-     lager, and `koelsch`, which reaches it through porter. Jake added
-     the lager route on 6 November 2026, while porter refused
-     connections. The same file defines `keeling-lager`. The laptop
-     keeps the ssh key in the macOS keychain, so ssh asks for no
-     passphrase.
+   - Jake's laptop defines two names. `koelsch-lager` reaches koelsch
+     through lager. `koelsch` reaches it through porter. Jake added the
+     lager route on 6 November 2026, while porter refused connections.
+     The same file defines `keeling-lager`. The laptop keeps the ssh key
+     in the macOS keychain, so ssh asks for no passphrase.
    - Jake's desktop Mac defines only `koelsch`. It goes through lager.
      That file has no `koelsch-lager`, no `keeling-lager` and no entry
      for porter. A copy of the laptop's file is at
