@@ -32,22 +32,23 @@ out of the file.
    finished run from a dead one.
 
    The ssh name for koelsch depends on which of Jake's computers the
-   session runs on. Run `hostname -s` first. These facts were read on 28
-   December 2026.
+   session runs on, because their `~/.ssh/config` files differ. Run
+   `grep '^Host ' ~/.ssh/config` first to see which names exist. These
+   facts were read on 28 December 2026.
 
-   - On the MacBook (`macbook-pro-m3`), `ssh koelsch-lager` reaches
-     koelsch through lager, and `ssh koelsch` reaches it through porter.
-     Jake added the lager route on 6 November 2026, while porter refused
-     connections. The same file defines `keeling-lager`. The MacBook's
-     ssh settings keep the key in the macOS keychain, so no passphrase
-     is asked for.
-   - On the Mac mini (`bwmini`), the only name is `ssh koelsch`. It goes
-     through lager. There is no `koelsch-lager`, no `keeling-lager` and
-     no entry for porter. A copy of the MacBook's file is at
-     `~/.ssh/macbook_config` there, for reference.
-   - On `bwmini` the ssh key needs a passphrase. The shell an assistant
-     runs commands in cannot ask Jake for it. So Jake first opens one
-     connection in his own terminal:
+   - Jake's laptop defines `koelsch-lager`, which reaches koelsch through
+     lager, and `koelsch`, which reaches it through porter. Jake added
+     the lager route on 6 November 2026, while porter refused
+     connections. The same file defines `keeling-lager`. The laptop
+     keeps the ssh key in the macOS keychain, so ssh asks for no
+     passphrase.
+   - Jake's desktop Mac defines only `koelsch`. It goes through lager.
+     That file has no `koelsch-lager`, no `keeling-lager` and no entry
+     for porter. A copy of the laptop's file is at
+     `~/.ssh/macbook_config` on the desktop, for reference.
+   - On the desktop the ssh key needs a passphrase. The shell an
+     assistant runs commands in cannot ask Jake for it. So Jake first
+     opens one connection in his own terminal:
      `ssh -M -S ~/.ssh/cm-koelsch -o ControlPersist=4h -fN koelsch`.
      The assistant then reuses it with
      `ssh -n -S ~/.ssh/cm-koelsch -o BatchMode=yes koelsch '<command>'`.
