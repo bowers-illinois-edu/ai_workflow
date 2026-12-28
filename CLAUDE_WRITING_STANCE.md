@@ -1,15 +1,8 @@
 # Report what happened, not what you concluded about it
 
-This file exists because a catalog of banned phrases kept failing. Jake would
-object to "earned its keep," the phrase would go on a list, and three days
-later the same impulse produced "earned its place," which the list did not
-contain. The list records words. The impulse makes new ones.
-
-So this file names the impulse.
-
 ## The move
 
-Every one of those phrases does the same thing. I have a fact. Instead of
+I have a fact. Instead of
 writing the fact, I write my verdict on the fact.
 
 | What I wrote | The fact I had |
@@ -29,8 +22,8 @@ The right-hand column is shorter in meaning and often shorter in words. The
 left-hand column tells the reader what to think about material I did not give
 them.
 
-The last four rows are Jake's own edits, made on 2026-08-30 to a class note
-Claude had drafted. Each replaces a description of the work with the work: an
+In each of the last four rows Jake replaced a description of the work with
+the work: an
 actor who did the suggesting, the criterion that produced the mean, the
 printed scores instead of a sentence about their shape, and, where the draft
 had asserted that squaring fixes the cancellation, the two sums a reader can

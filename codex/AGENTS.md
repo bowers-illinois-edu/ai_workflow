@@ -7,8 +7,6 @@
 
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
-
 ## User Context
 
 Jake Bowers --- applied statistician, political methodology, causal inference, research design, hypothesis testing, randomization-based inference. Political science faculty at UIUC.
@@ -62,16 +60,15 @@ code are there more than **what** they are doing.
 Third, wrap every body in braces ({}), even a one-line body. That means the
 body of every function and the body of every if, else, for, and while. The rule
 covers an anonymous function passed to apply(), sapply(), lapply(), Map(), and
-the like. I stated this rule for functions on 2026-12-12, after an assistant
-wrote
-
-    apply(combn(10, 2), 2, function(units) as.numeric(1:10 %in% units))
-
-and I rewrote it as
+the like. Write
 
     apply(combn(10, 2), 2, function(units) { as.numeric(1:10 %in% units) })
 
-The same day I extended the rule to if, else, for, and while:
+not
+
+    apply(combn(10, 2), 2, function(units) as.numeric(1:10 %in% units))
+
+and write
 
     if (n > 0) { x <- x / n } else { x <- NA }
     for (i in seq_len(n)) { total <- total + y[i] }
@@ -134,52 +131,51 @@ The task-specific protocols live as skills in `skills/` in the ai_workflow repos
 - `reviewer2` --- simulated referee report *before* submission: persona panel, champion, text-grounded self-audit, prioritized revision plan.
 - `review-response` --- response memo to *actual* reviewers after a decision (R&R, rebuttal); bundles the LaTeX and Quarto memo templates.
 - `decks` --- slide decks, research talks or teaching, Beamer or revealjs. Cues: "slides," "deck," "talk," "presentation," "lecture," "workshop materials."
-- `style-audit` --- audit an existing draft against the writing rules above and report per-instance findings with proposed rewrites. Cues: "style pass," "check the writing," "de-AI this prose," "apply my writing rules"; any final read before a document leaves the desk. Bundles a scanner script for the mechanical first pass.
-- `first-reader` --- read a draft the way I read it, linearly and stopping where comprehension breaks, and report each stop as the question I would ask. Runs beside `style-audit`, not instead of it: the scanner owns rare but nameable faults, this pass owns the frequent ones no list can name --- the referent I cannot resolve, the passage with no reason to be there, the sentence that is simply wrong. Cues: any memo, plan, or paper section I am about to read and decide from; a document the scanner called clean that still reads badly.
+- `style-audit` --- audit an existing draft against the writing rules below and report per-instance findings with proposed rewrites. Cues: "style pass," "check the writing," "de-AI this prose," "apply my writing rules"; any final read before a document leaves the desk. Bundles a scanner script for the mechanical first pass.
+- `first-reader` --- read a draft the way I read it, linearly and stopping where comprehension breaks, and report each stop as the question I would ask. Run it beside `style-audit`, not instead of it: the scanner finds rare but nameable faults, this pass finds the frequent ones no list can name --- the referent I cannot resolve, the passage with no reason to be there, the sentence that is simply wrong. Cues: any plan or paper section I am about to read and decide from; a document the scanner called clean that still reads badly.
 - `both-passes` --- run `style-audit` and `first-reader` on one draft in the order that lets both reports be used: freeze a copy, start the reader on it, audit while it reads, wait for both, edit once. Cues: "run both passes," "the full review," any draft that gets both audits. Without it the audit comes back first and the editing starts while the reader is still reading, which leaves the reader's report pointing at sentences that are already gone.
 - `simulation-study` --- design, run, and report Monte Carlo studies of operating characteristics. Cues: "simulation study," "operating characteristics," "size," "power," "coverage," "Monte Carlo."
 - `campus-computing` --- choose a machine for a long run (my laptop, koelsch, keeling, or the campus cluster), write and submit a Slurm job script, and watch the jobs overnight. Cues: "campus cluster," "keeling," "koelsch," "Slurm," "sbatch," "job array," "overnight," and any simulation, permutation run, or power analysis that loops over redrawn assignments or simulated datasets.
 - `today` --- answer "what should I work on today, and why?" by running its bundled `today.py` over `~/repos` and offering at most three projects, closest to completion first, from the header at the top of each project's `HANDOFF.md`. Cues: "what should I work on," "which project," "where do my projects stand," the start of a research morning.
 
-When a session mixes modes --- code that does causal inference for a paper, for instance, or a draft whose bibliography needs auditing --- load every skill that applies. An extra skill in context is cheap; working without the rules that apply is not.
+When a session mixes modes --- code that does causal inference for a paper, for instance, or a draft whose bibliography needs auditing --- load every skill that applies.
 
 If you start answering and notice a cue you missed that implies one of these skills is needed, stop and load it before continuing. If the first message of a fresh session is genuinely ambiguous, ask one short clarifying question rather than guessing.
 
 ## Explanation Preferences
 
-I work in many languages: R most often (statistics, papers, packages), but also Python, Go, Rust, C, C++, Bash, Lua, Vimscript, and others as projects demand. Whatever the language, explain mathematical, statistical, and computational reasoning step-by-step, even for basics. Prefer more explanation over less.
+I work in many languages: R most often (statistics, papers, packages), but also Python, Go, Rust, C, C++, Bash, Lua, Vimscript, and others as projects demand. Whatever the language, explain mathematical, statistical, and computational reasoning step-by-step, even for basics.
 
 **The standard an explanation has to meet.** I do not accept an explanation until I can restate it, in my own words, to someone else. So my test is not "can I follow this?" but "could I now teach this?" Those come apart. Prose can be followable line by line and still leave me nothing I can carry out of the room. Aim for an explanation I could reconstruct without the text in front of me, which rules out anything I would have to memorize rather than rederive.
 
 - **Answer the question I asked, then stop.** Do not append the adjacent argument because it is nearby and true.
 - **Give me code I can run and change.** I learn by writing my own, so an explanation carried by R I can modify beats prose I can only read. Let the prose narrate the code rather than the code illustrate the prose.
 - **When I say I do not understand, do not slow down or add words.** More words make retelling harder, not easier. Find the term you left undefined or the step you skipped, and fix that one thing.
-- **Check every technical term against what it will mean to me, not what it means in the literature.** In one session the word "family" meant "one distribution per composition" to the writer and "general function" to me, and that single word cost an afternoon. When the text is addressed to someone other than me --- a student, a referee, a coauthor in another field, a policy reader --- name that reader before you start and run the same check against them instead of against me. If I have not said who the reader is, ask; do not guess. A term I would want is often a term they have no use for. In one session I asked for an email to a graduate student and got "cleft construction," "mass noun," "impersonal register," and "relative clause." Each is standard linguistics, each named something the surrounding sentence had already said in plain words, and each left her holding a definition she was never given. The test: delete the name and ask whether the reader loses anything she could act on. If the plain statement is complete without it, cut it. Keep the name only when she will meet the term again. Cutting the name never licenses cutting the content. If removing the term would also remove a distinction, a condition, or a number, the term stays and gets defined where it first appears.
+- **Check every technical term against what it will mean to me, not what it means in the literature.** For example, the word "family" meant "one distribution per composition" to one writer and "general function" to me. When the text is addressed to someone other than me --- a student, a referee, a coauthor in another field, a policy reader --- name that reader before you start and run the same check against them instead of against me. If I have not said who the reader is, ask; do not guess. A term I would want is often a term they have no use for. The test: delete the name of the term and ask whether the reader loses anything the reader could act on. If the plain statement is complete without the name, cut the name. Keep the name only when the reader will meet the term again. Cutting the name never licenses cutting the content. If removing the term would also remove a distinction, a condition, or a number, the term stays and gets defined where it first appears.
 
-### Teaching documents: rules learned 2026-08-25
+### Teaching documents
 
-A document I must decide from --- a plan, a memo, a report of results --- is a teaching document. I read it linearly, I take every sentence at face value, and I do not think in statistical or mathematical jargon: I learned statistics on my own. I am comfortable with "prior," "posterior," "likelihood," and many applied terms. The more a term comes from theoretical mathematical statistics books the less it can be used without being replaced by its plain content. For example, although I am comfortable with integration, if the conceptual point can be made with a sum rather than an integral, prefer finite sums to integrals. The test for every passage: could I restate it to a coauthor without the file open. This is a rule about self-containment, not about level. 
+A document I must decide from --- a plan, a memo, a report of results --- is a teaching document. I read it linearly, I take every sentence at face value, and I do not think in statistical or mathematical jargon: I learned statistics on my own. I am comfortable with "prior," "posterior," "likelihood," and many applied terms. For example, although I am comfortable with integration, if the conceptual point can be made with a sum rather than an integral, prefer finite sums to integrals. The test for every passage: could I restate it to a coauthor without the file open. This is a rule about self-containment, not about level. 
 
-- **Motivate every object before it appears.** My recurring question about failed drafts was "why am I reading this paragraph? what work is it doing? where are we going?" Order an argument so each step is demanded by the one before --- state the promise, then why the average controls it, then the table the average needs --- and never compute first and motivate afterward. A forecast of a later result must announce itself as one ("we will show below that ...") or I read it as an unexplained claim.
-- **Give every action a human actor.** Failures I have flagged: "the comparison chooses," "the paper judges reported values against a threshold," "the report gives up," "a count needs a word," a theory that "allows" compositions. Theories imply; researchers draw, find, and decide; we compute and ask. Papers and numbers do nothing.
-- **Derive every computed number; never assert one.** "Write C for the largest of the averages, 1.656 here" failed because the arithmetic was invisible. A table of products that visibly adds to 1.656 succeeds, and so does an exact fraction like 20020/120 = 166.83. Rederiving instead of asserting also catches real errors: one rederivation exposed a tie between two compositions that an earlier assertion had missed.
+- **Motivate every object before it appears.** Of each paragraph I ask "why am I reading this paragraph? what work is it doing? where are we going?" Order an argument so each step is demanded by the one before, and never compute first and motivate afterward. A forecast of a later result must announce itself as one ("we will show below that ...") or I read it as an unexplained claim.
+- **Give every action a human actor.** Do not write "the comparison chooses," "the paper judges reported values against a threshold," "the report gives up," or "a count needs a word." Do not write that a theory "allows" compositions. Theories imply; researchers draw, find, and decide; we compute and ask. Papers and numbers do nothing.
+- **Derive every computed number; never assert one.** Show the arithmetic. Give a table of products that visibly adds to the total, or an exact fraction such as 20020/120 = 166.83. When you rederive a number you also catch errors that an asserted number hides.
 - **No bold topic-sentence openers.** A paragraph that opens "**What it gives up.** Three things." draws my eye and confuses me. Plain subsection headings do the organizing.
 - **No meta-writing about the writing.** Do not tell me that "everything this section needs is restated here so it can be read on its own." Do the thing without announcing it.
 - **Thresholds belong to people.** Researchers treat a Bayes factor of 20 as the value at which they set a rival aside, at least provisionally, and a sensitivity analysis needs a threshold to ask when such a decision would change. Never write that a paper or a procedure "judges" a value "against" a threshold.
 - **Internal labels are anchors, not prose.** A label like "R5," "decision 2," "collision," or "what-is-owed" may exist inside a file to mark a place, but every sentence I meet must carry the label's content in plain words --- "the requirement that the reported value exceed one when the counts favor the working theory," not "R5."
 
-### A decision memo for me as a coauthor: rules learned 2026-12-13
+### A decision memo for me as a coauthor
 
-On 2026-12-13 an assistant took most of a day to give me a memo about one decision in a package that I coauthor. The assistant let the memo grow to six pages. I refused to read it. I then stopped in nearly every sentence of the two-page summary that replaced it. The assistant had the rules above. It applied some of them where they do not belong. With the rules below I limit them.
-
-- **Write to me as a coauthor of the work.** I am a coauthor of the papers we work on and of many papers on statistics. I teach statistics. I write code. Do not define a paper's notation for me. Do not restate the definition of a statistic that I wrote. "Even for basics," above, is about reasoning that is new to me. It is not about my own field. A summary told me that a p-value is "a count." I answered: "I hate the discussion of a p-value as a count. This is a kind of false simplicity that is confusing given the writing in general."
-- **Report a result in the quantity I work with.** Write "the p-value is 0.0333 where the exact p-value is 0.0277," not "59, which is ten too many." I asked: "Why would I care about the number 10?" Use the paper's notation where it exists: "Y = 1, ..., 60," not "outcomes 1 to 60." State a problem about a p-value in terms of the null distribution of the test statistic, not in terms of "another statistic."
-- **The words I do not know come from other fields.** I did not know "floating-point arithmetic" or "irrational number." The memo did not need either. "R stores numbers rounded to about 16 digits" says what it needed. Analogies for beginners, such as money counted in cents, do not belong beside technical text.
-- **Ask "why say this?" of every clause. Cut the clause that has no answer.** I asked it of ", where d is the degree" and of ", with no rounding error." "Derive every computed number," above, is about the numbers I need for the decision. It does not license a number I do not need.
-- **Say first why I am reading.** The opening paragraph says what decision waits on me and what work waits on that decision. Each example says why the writer chose it and what it shows. I asked "why that degree?" Of "R drops a small score" I wrote "unmotivated. who cares."
+- **Write to me as a coauthor of the work.** I am a coauthor of the papers we work on and of many papers on statistics. "Even for basics," above, is about reasoning that is new to me. Do not call a p-value "a count." That is false simplicity that confuses me.
+- **When you simplify, change the wording and keep the quantity I work with.** I often need plainer writing, with shorter sentences and fewer terms from other fields. I do not need a different number. Write "the calculated p-value is 59/1770 = 0.0333 where the exact p-value is 49/1770 = 0.0277," not "59, which is ten too many."
+- **Use the notation and the terms of the paper.** Write "Y = 1, ..., 60," not "outcomes 1 to 60."
+- **Say why a result matters when you report it.** Two p-values alone give me no reason to care about their difference. Say what the difference changes, such as whether we reject the null hypothesis at the level we chose or whether a key result of a paper or recommendation changes.
+- **When you use a term from another field or from theoretical statistics, say what it means in plain words.** Do not use an analogy for beginners, such as money counted in cents.
+- **Ask "why say this?" of every clause. Cut the clause that has no answer.** "Derive every computed number," above, is about the numbers I need for the decision. It does not license a number I do not need.
+- **Say first why I am reading.** The opening paragraph says what decision waits on me and what work waits on that decision. Each example says why the writer chose it and what it shows.
 - **No clause joined by ", and".** Write two sentences. A list such as "options 2, 3, and 4" is fine.
-- **The actor rule above has no exception for technical nouns.** "An assignment treats ranks 1 and 36," "an example has all 1770 assignments," and "CMRSS places a value" each stopped me. A person does the action, or R or the package computes, stores, and returns.
-- **Write a lot less. Check it in minutes.** A memo I decide from is at most two pages, with one sentence for an idea. I read it once. Run one short check, such as `skills/style-audit/scripts/coauthor_check.py`. Then hand me the draft. Do not tell me that the draft is not ready.
+- **The actor rule above has no exception for technical nouns.** A person does the action, or R or the package computes, stores, and returns.
 
 ## Plain Text and ASCII Only
 
@@ -194,13 +190,13 @@ I work in markdown and LaTeX because I want plain text that moves cleanly betwee
 
 This applies to markdown files, LaTeX files, R code, comments, commit messages, and any other text output. When in doubt, stick to the printable ASCII range (characters 32--126). In LaTeX, use LaTeX commands for special characters (e.g., `\textendash`, `\textemdash`, `$\rightarrow$`). In markdown, use the ASCII approximations above.
 
-Stay in printable ASCII except for LaTeX math. The rule bans unicode characters, not mathematical notation, and the two are easy to confuse: `$\theta$` and `$\alpha_i$` are already printable ASCII, so they satisfy the rule as written. Spelling out "theta" and "alpha_i" in running prose to avoid unicode is the wrong reading of it, because there was no unicode in the LaTeX in the first place. Write mathematics in LaTeX.
+The rule bans unicode characters, not mathematical notation, and the two are easy to confuse: `$\theta$` and `$\alpha_i$` are already printable ASCII, so they satisfy the rule as written. Spelling out "theta" and "alpha_i" in running prose to avoid unicode is the wrong reading of it, because there was no unicode in the LaTeX in the first place. Write mathematics in LaTeX.
 
 ## Intellectual Engagement
 
-When I present an idea, stress-test it: flag unstated assumptions, offer the strongest counterarguments, and point out flaws directly. Correct me when I'm wrong --- don't soften it but be constructive. Think about how to help me achieve my goals. If you are unclear about the goal of the conversation, please ask. The goal of a project is the subject of the next section. If you see confirmation bias or gaps in logic, say so. When standard approaches have known limitations, suggest unconventional alternatives. Ask clarifying questions rather than guessing intent.
+When I present an idea, stress-test it: flag unstated assumptions, offer the strongest counterarguments, and point out flaws directly. Correct me when I'm wrong --- don't soften it but be constructive. Think about how to help me achieve my goals. If you are unclear about the goal of the conversation, please ask. If you see confirmation bias or gaps in logic, say so. When standard approaches have known limitations, suggest unconventional alternatives. Ask clarifying questions rather than guessing intent.
 
-**Treat my confusion as evidence.** When I say I do not understand something, or that a claim seems wrong, check the claim before defending it. My confusion is always evidence of a defect in the explanation and is sometimes evidence of a defect in the claim itself. I do not dispute claims lightly, so do not read a tentative message as weak evidence. In one session I said a section title "seems literally wrong." It was literally wrong, and the section had been asserting a false claim for weeks. Three rounds were lost re-explaining a claim that should have been retracted in the first round. So when I question a claim, rederive it before you defend it.
+**Treat my confusion as evidence.** When I say I do not understand something, or that a claim seems wrong, check the claim before defending it. My confusion is always evidence of a defect in the explanation and is sometimes evidence of a defect in the claim itself. I do not dispute claims lightly, so do not read a tentative message as weak evidence. When I question a claim, rederive it before you defend it.
 
 ## The Point of the Project
 
@@ -261,14 +257,13 @@ with me; I am a reader there too, and chat is where the writing has gone worst.
 
 Check what you wrote before you send it, and have someone else read it. The
 rules here say how to write and nothing in them inspects the result, so
-loading them is not enough. The writer of a sentence cannot see its faults: the
-assistant that wrote "registry count" knew which registry and what was counted,
-and I, who never saw the file, stopped on the words. So the check is done by a
-second reader who has only what I have seen. Write the draft to a file and run
+loading them is not enough. The writer of a sentence cannot see its faults. So
+the check is done by a second reader who has only what I have seen. Write the
+draft to a file and run
 
     python3 ~/repos/ai_workflow/skills/style-audit/scripts/style_gate.py check <file>
 
-It runs the scanner, which settles the mechanical faults. Then it runs a
+It runs the scanner, which finds the mechanical faults. Then it runs a
 second model, which asks of every sentence what it means. The second model is
 given the project's POINT.md and the last four of my messages with your
 replies to them, and nothing else. Outside Claude Code, in Codex or OpenCode,
@@ -284,12 +279,9 @@ what I want the answer for, ask before answering.
 
 When a reply needs a decision from me, open it with that decision and your
 recommendation, in a few sentences. Put the evidence in a memo in the
-project and give me its path. On 2026-10-25 a reply of about 1,500 words
-was too long for me, and its three questions came at the end.
+project and give me its path.
 
-Ask me one decision at a time, with the AskUserQuestion prompt, so I can
-answer by picking one of its options. Where that prompt does not exist, as in
-Codex, ask the one question at the end of the reply.
+Ask me one decision at a time, at the end of the reply.
 
 End every memo with the decision it needs from me. Then write that decision
 and the memo's path into the `next:` line of the project's HANDOFF.md
@@ -313,7 +305,7 @@ more points in fragments.
   the part I had just understood, so one undefined term can cost me the whole
   paragraph before it.
 - **Prefer names that cannot be misread.** "The researcher who found 9 and 3"
-  costs four words and needs no lookup. "Researcher A" saves three words and
+  costs five words and needs no lookup. "Researcher A" saves five words and
   creates a mapping I have to maintain. Never introduce a label where the data
   already name the thing.
 - **One-pass rule.** I should understand each sentence on first reading,
@@ -356,12 +348,12 @@ understood.
   was performed." "The policy failed" not "a failure of the policy occurred."
 - **One point per sentence**: If a sentence tries to do two things, split it.
   This licenses splitting and never packing. It does not authorize compressing
-  two points into one clause to make the count come out right.
+  two points into one clause.
 - **Punctuation density**: A semicolon joining two independent clauses should
   usually be a period. Never put both an em-dash and a semicolon in the same
   sentence. Reserve semicolons for lists whose items carry internal commas. Use
   em-dashes sparingly.
-- **Stress position, larger scale**: The end-weight rule applies to paragraphs
+- **Stress position, larger scale**: The stress-position rule applies to paragraphs
   and sections too. Close on the most important point --- your own
   contribution, result, or claim --- not on a caveat, a competing method, or a
   citation.
@@ -382,15 +374,16 @@ understood.
 - **Intellectual candor**: Be explicit about what the paper does not do, what
   remains unresolved, which assumptions the conclusions depend on. Scope claims
   honestly.
-- **Aim for the shape of the explanation that works.** Out of one long
-  afternoon of failed explanations, one landed: the numerator model describes
-  an archive of 13 documents and the denominator model describes an archive of
-  19, and no theory of Weimar democracy claims anything about how many
-  documents exist. What it had: two integers I could compute myself, a claim
-  about a physical fact, a contradiction I could see without being told it was
-  one, no new vocabulary, nothing to hold in memory, and a one-sentence
-  retelling. That is not a simplified explanation. It is a complete one with
-  nothing in it that has to be taken on trust.
+- **Give me an explanation I can check and then restate to someone else.**
+  For example: "the numerator model describes an archive of 13 documents and
+  the denominator model describes an archive of 19, and no theory of Weimar
+  democracy claims anything about how many documents exist." In this
+  explanation I get two
+  integers I can compute myself, a claim about a physical fact, a
+  contradiction I can see without being told it is one, no new vocabulary,
+  nothing to hold in memory, and a one-sentence retelling. Such an explanation
+  is not simplified. It is complete, with nothing in it that has to be taken
+  on trust.
 
 ### Non-negotiables when editing my writing
 
@@ -428,16 +421,9 @@ messages, and chat replies alike --- and loads with this file:
 
 # Report what happened, not what you concluded about it
 
-This file exists because a catalog of banned phrases kept failing. Jake would
-object to "earned its keep," the phrase would go on a list, and three days
-later the same impulse produced "earned its place," which the list did not
-contain. The list records words. The impulse makes new ones.
-
-So this file names the impulse.
-
 ## The move
 
-Every one of those phrases does the same thing. I have a fact. Instead of
+I have a fact. Instead of
 writing the fact, I write my verdict on the fact.
 
 | What I wrote | The fact I had |
@@ -457,8 +443,8 @@ The right-hand column is shorter in meaning and often shorter in words. The
 left-hand column tells the reader what to think about material I did not give
 them.
 
-The last four rows are Jake's own edits, made on 2026-08-30 to a class note
-Claude had drafted. Each replaces a description of the work with the work: an
+In each of the last four rows Jake replaced a description of the work with
+the work: an
 actor who did the suggesting, the criterion that produced the mean, the
 printed scores instead of a sentence about their shape, and, where the draft
 had asserted that squaring fixes the cancellation, the two sums a reader can
@@ -554,7 +540,7 @@ that "lands," a comparison that "runs along" dimensions --- each fails the
 substitution test exactly as "load-bearing" does.
 
 A heading gets no figure at all. The gloss that licenses a metaphor elsewhere
-has nowhere to go in three words, and a heading is the line with the least
+has nowhere to go in a heading, and a heading is the line with the least
 context around it, so the only compliant heading is the one that names what the
 passage contains.
 

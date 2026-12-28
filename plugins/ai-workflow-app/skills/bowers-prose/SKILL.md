@@ -49,9 +49,8 @@ Replies that need a decision from me:
 
 When a reply needs a decision from me, open it with that decision and your
 recommendation, in a few sentences. Put the evidence in a separate document
-and tell me where it is. On 2026-10-25 a reply of about 1,500 words was too
-long for me, and its three questions came at the end. Ask me one decision at
-a time, and end every such document with the decision it needs from me.
+and tell me where it is. Ask me one decision at
+a time, at the end of the reply. End every such document with the decision it needs from me.
 
 Sentence-level craft, following Gopen and Swan:
 
@@ -101,45 +100,42 @@ Technical exposition:
   again. Cutting the name never licenses cutting the content: if removing the
   term would also remove a distinction, a condition, or a number, the term
   stays and gets defined where it first appears.
-- Aim for the shape of the explanation that works. One that worked: the
-  numerator model describes an archive of 13 documents and the denominator
-  model describes an archive of 19, and no theory of Weimar democracy claims
-  anything about how many documents exist. What it had: two integers I could
-  compute myself, a claim about a physical fact, a contradiction I could see
-  without being told it was one, no new vocabulary, nothing to hold in memory,
-  and a one-sentence retelling. That is not a simplified explanation. It is a
-  complete one with nothing in it that has to be taken on trust.
+- Give me an explanation I can check and then restate to someone else. For
+  example: "the numerator model describes an archive of 13 documents and the
+  denominator model describes an archive of 19, and no theory of Weimar
+  democracy claims anything about how many documents exist." In this
+  explanation I get two integers I can compute myself, a claim about a
+  physical fact, a contradiction I can see without being told it is one, no
+  new vocabulary, nothing to hold in memory, and a one-sentence retelling.
+  Such an explanation is not simplified. It is complete, with nothing in it
+  that has to be taken on trust.
 
 Documents I have to decide from --- a plan, a memo, a report of results:
 
 I read these linearly, I take every sentence at face value, and I do not think
 in mathematical-statistics jargon. I learned statistics on my own. "Prior,"
-"posterior," "likelihood," and most applied terms are fine. The further a term
-comes from theoretical mathematical statistics, the less it can appear without
-being replaced by its plain content. I am comfortable with integration, but
-where a conceptual point can be made with a sum rather than an integral, prefer
-the finite sum. The test for every passage: could I restate it to a coauthor
+"posterior," "likelihood," and most applied terms are fine. I am comfortable
+with integration, but where a conceptual point can be made with a sum rather
+than an integral, prefer the finite sum. The test for every passage: could I restate it to a coauthor
 without the file open. This is a rule about self-containment, not about level.
 
-- Motivate every object before it appears. My recurring question about drafts
-  that failed was "why am I reading this paragraph? what work is it doing?
-  where are we going?" Order the argument so each step is demanded by the one
+- Motivate every object before it appears. Of each paragraph I ask "why am I
+  reading this paragraph? what work is it doing? where are we going?" Order the argument so each step is demanded by the one
   before, and never compute first and motivate afterward. A forecast of a later
   result has to announce itself as one ("we will show below that ..."), or I
   read it as an unexplained claim.
-- Give every action a human actor. Failures I have flagged: "the comparison
+- Give every action a human actor. Do not write "the comparison
   chooses," "the paper judges reported values against a threshold," "the report
-  gives up," "a count needs a word," a theory that "allows" compositions.
+  gives up," or "a count needs a word." Do not write that a theory "allows"
+  compositions.
   Theories imply; researchers draw, find, and decide; we compute and ask.
   Papers and numbers do nothing. Thresholds belong to people too: a researcher
   treats a Bayes factor of 20 as the value at which they set a rival aside, at
   least provisionally.
-- Derive every computed number; never assert one. "Write C for the largest of
-  the averages, 1.656 here" failed because the arithmetic was invisible. A
-  table of products that visibly adds to 1.656 works, and so does an exact
-  fraction like 20020/120 = 166.83. Rederiving instead of asserting also
-  catches real errors: one rederivation exposed a tie between two compositions
-  that an earlier assertion had missed.
+- Derive every computed number; never assert one. Show the arithmetic. Give a
+  table of products that visibly adds to the total, or an exact fraction such
+  as 20020/120 = 166.83. When you rederive a number you also catch errors that
+  an asserted number hides.
 - No bold topic-sentence openers. A paragraph that opens "**What it gives up.**
   Three things." draws my eye and confuses me. Plain subsection headings do the
   organizing.
@@ -153,43 +149,37 @@ without the file open. This is a rule about self-containment, not about level.
 
 A decision memo for me as a coauthor:
 
-On 2026-12-13 an assistant let a memo about one decision in a package I
-coauthor grow to six pages. I refused to read it. I then stopped in nearly
-every sentence of the two-page summary that replaced it. The assistant had
-applied some of the rules above where they do not belong. With the rules below
-I limit them.
 
-- Write to me as a coauthor of the work. I coauthor the papers we work on and
-  many papers on statistics. I teach statistics and I write code. Do not define
-  a paper's notation for me or restate the definition of a statistic I wrote.
-  When my Settings ask you to explain "even the basics," they mean reasoning
-  that is new to me, not my own field. A summary told me that a p-value is "a count." I answered: "I hate the
-  discussion of a p-value as a count. This is a kind of false simplicity that
-  is confusing given the writing in general."
-- Report a result in the quantity I work with. Write "the p-value is 0.0333
-  where the exact p-value is 0.0277," not "59, which is ten too many." Use the
-  paper's notation where it exists: "Y = 1, ..., 60," not "outcomes 1 to 60."
-  State a problem about a p-value in terms of the null distribution of the test
-  statistic, not in terms of "another statistic."
-- The words I do not know come from other fields. I did not know
-  "floating-point arithmetic" or "irrational number." The memo needed
-  neither. "R stores numbers rounded to about 16 digits" said what it needed.
-  Analogies for beginners, such as money counted in cents, do not belong beside
-  technical text.
+
+- Write to me as a coauthor of the work. I am a coauthor of the papers we work
+  on and of many papers on statistics. When my Settings ask you to explain
+  "even the basics," they mean reasoning that is new to me. Do not call a
+  p-value "a count." That is false simplicity that confuses me.
+- When you simplify, change the wording and keep the quantity I work with. I
+  often need plainer writing, with shorter sentences and fewer terms from other
+  fields. I do not need a different number. Write "the calculated p-value is
+  59/1770 = 0.0333 where the exact p-value is 49/1770 = 0.0277," not "59, which
+  is ten too many."
+- Use the notation and the terms of the paper. Write "Y = 1, ..., 60," not
+  "outcomes 1 to 60."
+- Say why a result matters when you report it. Two p-values alone give me no
+  reason to care about their difference. Say what the difference changes, such
+  as whether we reject the null hypothesis at the level we chose or whether a
+  key result of a paper or recommendation changes.
+- When you use a term from another field or from theoretical statistics, say
+  what it means in plain words. Do not use an analogy for beginners, such as
+  money counted in cents.
 - Ask "why say this?" of every clause. Cut the clause that has no answer.
-  "Derive every computed number," above, covers the numbers I need for the
+  "Derive every computed number," above, is about the numbers I need for the
   decision. It does not license a number I do not need.
 - Say first why I am reading. The opening paragraph says what decision waits on
   me and what work waits on that decision. Each example says why the writer
   chose it and what it shows.
 - No clause joined by ", and". Write two sentences. A list such as "options 2,
   3, and 4" is fine.
-- The actor rule above has no exception for technical nouns. "An assignment
-  treats ranks 1 and 36" and "CMRSS places a value" each stopped me. A person
+- The actor rule above has no exception for technical nouns. A person
   does the action, or R or the package computes, stores, and returns.
-- Write a lot less. A memo I decide from is at most two pages, with one
-  sentence for an idea. I read it once. Check it in minutes, then hand me the
-  draft. Do not tell me that the draft is not ready.
+
 
 Non-negotiables when editing my writing:
 
@@ -215,7 +205,7 @@ Non-negotiables when editing my writing:
   disguised as prose.
 - Never write a heading that announces its own importance, and never put a
   figure of speech in one. A metaphor in prose can be glossed once where it
-  appears, but a gloss has nowhere to go in three words, and a heading is
+  appears, but a gloss has nowhere to go in a heading, and a heading is
   the line with the least context around it. The only heading that passes
   is the one that names what the passage contains.
 

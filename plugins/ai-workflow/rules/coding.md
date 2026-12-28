@@ -41,16 +41,15 @@ code are there more than **what** they are doing.
 Third, wrap every body in braces ({}), even a one-line body. That means the
 body of every function and the body of every if, else, for, and while. The rule
 covers an anonymous function passed to apply(), sapply(), lapply(), Map(), and
-the like. I stated this rule for functions on 2026-12-12, after an assistant
-wrote
-
-    apply(combn(10, 2), 2, function(units) as.numeric(1:10 %in% units))
-
-and I rewrote it as
+the like. Write
 
     apply(combn(10, 2), 2, function(units) { as.numeric(1:10 %in% units) })
 
-The same day I extended the rule to if, else, for, and while:
+not
+
+    apply(combn(10, 2), 2, function(units) as.numeric(1:10 %in% units))
+
+and write
 
     if (n > 0) { x <- x / n } else { x <- NA }
     for (i in seq_len(n)) { total <- total + y[i] }
