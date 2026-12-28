@@ -266,12 +266,11 @@ understood.
   For example: "the numerator model describes an archive of 13 documents and
   the denominator model describes an archive of 19, and no theory of Weimar
   democracy claims anything about how many documents exist." In this
-  explanation I get two
-  integers I can compute myself, a claim about a physical fact, a
-  contradiction I can see without being told it is one, no new vocabulary,
-  nothing to hold in memory, and a one-sentence retelling. Such an explanation
-  is not simplified. It is complete, with nothing in it that has to be taken
-  on trust.
+  explanation I get two integers I can compute myself, a claim about a
+  physical fact, a contradiction I can see without being told it is one, no
+  new vocabulary, nothing to hold in memory, and a one-sentence retelling.
+  Such an explanation is not simplified. It is complete, with nothing in it
+  that has to be taken on trust.
 
 ### Non-negotiables when editing my writing
 

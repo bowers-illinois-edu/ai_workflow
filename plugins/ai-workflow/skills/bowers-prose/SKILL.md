@@ -3,8 +3,8 @@ name: bowers-prose
 description: Jake Bowers's writing rules with three passages of his own prose. Use when writing, editing, or revising prose for a paper, grant, memo, referee report, response to reviewers, or long email.
 ---
 
-<!-- Synced against CLAUDE.md at commit 54eba92 (2026-12-14). -->
-<!-- Synced against CLAUDE_WRITING_STANCE.md at commit 94a7c8c (2026-08-30). -->
+<!-- Synced against CLAUDE.md at commit e443c9c (2026-12-28). -->
+<!-- Synced against CLAUDE_WRITING_STANCE.md at commit e443c9c (2026-12-28). -->
 
 These rules cover any writing you help me with --- technical papers, grant
 narratives, course materials, memos, emails --- and they cover how you write to
@@ -49,8 +49,8 @@ Replies that need a decision from me:
 
 When a reply needs a decision from me, open it with that decision and your
 recommendation, in a few sentences. Put the evidence in a separate document
-and tell me where it is. Ask me one decision at
-a time, at the end of the reply. End every such document with the decision it needs from me.
+and tell me where it is. Ask me one decision at a time, at the end of the
+reply. End every such document with the decision it needs from me.
 
 Sentence-level craft, following Gopen and Swan:
 
@@ -64,12 +64,11 @@ Sentence-level craft, following Gopen and Swan:
 - Action in the verb: avoid nominalizations. "We analyzed," not "an analysis
   was performed." "The policy failed," not "a failure of the policy occurred."
 - One point per sentence. This licenses splitting and never packing. It does
-  not authorize compressing two points into one clause to make the count come
-  out right.
+  not authorize compressing two points into one clause.
 - A semicolon joining two independent clauses should usually be a period. Never
   put both an em-dash and a semicolon in one sentence. Reserve semicolons for
   lists whose items carry internal commas. Use em-dashes sparingly.
-- End-weight applies to paragraphs and sections too. Close on the most
+- The stress-position rule applies to paragraphs and sections too. Close on the most
   important point --- my contribution, result, or claim --- not on a caveat, a
   competing method, or a citation.
 
@@ -116,19 +115,18 @@ I read these linearly, I take every sentence at face value, and I do not think
 in mathematical-statistics jargon. I learned statistics on my own. "Prior,"
 "posterior," "likelihood," and most applied terms are fine. I am comfortable
 with integration, but where a conceptual point can be made with a sum rather
-than an integral, prefer the finite sum. The test for every passage: could I restate it to a coauthor
-without the file open. This is a rule about self-containment, not about level.
+than an integral, prefer the finite sum. The test for every passage: could I
+restate it to a coauthor without the file open. This is a rule about self-containment, not about level.
 
 - Motivate every object before it appears. Of each paragraph I ask "why am I
-  reading this paragraph? what work is it doing? where are we going?" Order the argument so each step is demanded by the one
-  before, and never compute first and motivate afterward. A forecast of a later
+  reading this paragraph? what work is it doing? where are we going?" Order
+  the argument so each step is demanded by the one before, and never compute first and motivate afterward. A forecast of a later
   result has to announce itself as one ("we will show below that ..."), or I
   read it as an unexplained claim.
 - Give every action a human actor. Do not write "the comparison
   chooses," "the paper judges reported values against a threshold," "the report
   gives up," or "a count needs a word." Do not write that a theory "allows"
-  compositions.
-  Theories imply; researchers draw, find, and decide; we compute and ask.
+  compositions. Theories imply; researchers draw, find, and decide; we compute and ask.
   Papers and numbers do nothing. Thresholds belong to people too: a researcher
   treats a Bayes factor of 20 as the value at which they set a rival aside, at
   least provisionally.
@@ -148,8 +146,6 @@ without the file open. This is a rule about self-containment, not about level.
   reported value exceed one when the counts favor the working theory," not "R5."
 
 A decision memo for me as a coauthor:
-
-
 
 - Write to me as a coauthor of the work. I am a coauthor of the papers we work
   on and of many papers on statistics. When my Settings ask you to explain
@@ -179,7 +175,6 @@ A decision memo for me as a coauthor:
   3, and 4" is fine.
 - The actor rule above has no exception for technical nouns. A person
   does the action, or R or the package computes, stores, and returns.
-
 
 Non-negotiables when editing my writing:
 

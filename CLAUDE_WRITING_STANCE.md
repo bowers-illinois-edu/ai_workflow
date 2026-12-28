@@ -2,8 +2,7 @@
 
 ## The move
 
-I have a fact. Instead of
-writing the fact, I write my verdict on the fact.
+I have a fact. Instead of writing the fact, I write my verdict on the fact.
 
 | What I wrote | The fact I had |
 |---|---|
@@ -23,11 +22,10 @@ left-hand column tells the reader what to think about material I did not give
 them.
 
 In each of the last four rows Jake replaced a description of the work with
-the work: an
-actor who did the suggesting, the criterion that produced the mean, the
-printed scores instead of a sentence about their shape, and, where the draft
-had asserted that squaring fixes the cancellation, the two sums a reader can
-compare.
+the work: an actor who did the suggesting, the criterion that produced the
+mean, the printed scores instead of a sentence about their shape, and, where
+the draft had asserted that squaring fixes the cancellation, the two sums a
+reader can compare.
 
 ## Why it happens
 

@@ -378,12 +378,11 @@ understood.
   For example: "the numerator model describes an archive of 13 documents and
   the denominator model describes an archive of 19, and no theory of Weimar
   democracy claims anything about how many documents exist." In this
-  explanation I get two
-  integers I can compute myself, a claim about a physical fact, a
-  contradiction I can see without being told it is one, no new vocabulary,
-  nothing to hold in memory, and a one-sentence retelling. Such an explanation
-  is not simplified. It is complete, with nothing in it that has to be taken
-  on trust.
+  explanation I get two integers I can compute myself, a claim about a
+  physical fact, a contradiction I can see without being told it is one, no
+  new vocabulary, nothing to hold in memory, and a one-sentence retelling.
+  Such an explanation is not simplified. It is complete, with nothing in it
+  that has to be taken on trust.
 
 ### Non-negotiables when editing my writing
 
@@ -423,8 +422,7 @@ messages, and chat replies alike --- and loads with this file:
 
 ## The move
 
-I have a fact. Instead of
-writing the fact, I write my verdict on the fact.
+I have a fact. Instead of writing the fact, I write my verdict on the fact.
 
 | What I wrote | The fact I had |
 |---|---|
@@ -444,11 +442,10 @@ left-hand column tells the reader what to think about material I did not give
 them.
 
 In each of the last four rows Jake replaced a description of the work with
-the work: an
-actor who did the suggesting, the criterion that produced the mean, the
-printed scores instead of a sentence about their shape, and, where the draft
-had asserted that squaring fixes the cancellation, the two sums a reader can
-compare.
+the work: an actor who did the suggesting, the criterion that produced the
+mean, the printed scores instead of a sentence about their shape, and, where
+the draft had asserted that squaring fixes the cancellation, the two sums a
+reader can compare.
 
 ## Why it happens
 
